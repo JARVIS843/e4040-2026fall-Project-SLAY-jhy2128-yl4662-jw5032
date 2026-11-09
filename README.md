@@ -1,7 +1,6 @@
 <<<<<<< HEAD
 # e4040-2026fall-Project-SLAY-jhy2128-yl4662-jw5032
 ECBM4040 Final Project
-Hello from Morgan ~
 =======
 [E4040_Meeting_Notes_and_Timeline.md](https://github.com/user-attachments/files/34602162/E4040_Meeting_Notes_and_Timeline.md)
 ## Meeting notes — November 9, 2026 at 5:02
