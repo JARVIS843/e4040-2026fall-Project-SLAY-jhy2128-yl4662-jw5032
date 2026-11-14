@@ -1,7 +1,9 @@
-<<<<<<< HEAD
 # e4040-2026fall-Project-SLAY-jhy2128-yl4662-jw5032
+
 ECBM4040 Final Project
-=======
+
+The [reproduction guide](REPRODUCTION.md) covers the PyTorch implementation in this repository, including setup, the four main CIFAR runs, checkpoint recovery, and result reporting. The meeting notes below record the original team plan, including its proposed TensorFlow/Keras implementation.
+
 [E4040_Meeting_Notes_and_Timeline.md](https://github.com/user-attachments/files/34602162/E4040_Meeting_Notes_and_Timeline.md)
 ## Meeting notes — November 9, 2026 at 5:02
 
@@ -39,4 +41,3 @@ These are working dates. Adjust them once the course posts the submission deadli
 | Final three days before submission | Verify the code from a fresh checkout, finish the course-template report, and package the model and PDF. | A runnable Classroom repository, a contribution table, and the PDF ready for each member to upload to CourseWorks. |
 
 **Suggested leads.** Member 1 leads data preparation and evaluation. Member 2 leads the ResNet implementation and baseline training. Member 3 leads the skipping policies and timing. Each member also runs an experiment, reviews another member's work, and writes up their results.
->>>>>>> ea572d162911d36d98270c30bb176eaaca889022
