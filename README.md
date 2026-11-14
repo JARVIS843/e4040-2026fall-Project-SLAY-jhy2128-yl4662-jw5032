@@ -4,6 +4,19 @@ ECBM4040 Final Project
 
 The [reproduction guide](REPRODUCTION.md) covers the PyTorch implementation in this repository, including setup, the four main CIFAR runs, checkpoint recovery, and result reporting. The meeting notes below record the original team plan, including its proposed TensorFlow/Keras implementation.
 
+## CIFAR-10 reproduction results
+
+Both ResNet-110 runs used CIFAR-10 with augmentation, 500 epochs, batch size 128, training and split seeds of 1, and the `paper` protocol on one NVIDIA GeForce RTX 5080. The reported test error comes from the checkpoint with the lowest validation error. Completion timestamps come from the saved run summaries and use Eastern Standard Time (UTC−05:00).
+
+| Method | Completed (EST) | Selected epoch | Validation error | Test error | Paper test error | Training time | Train and evaluation time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Constant depth | 2026-11-13 20:20:25 | 312 | 5.92% | 6.04% | 6.41% | 4h 51m 51s | 5h 10m 13s |
+| Stochastic depth, linear decay to 0.5 | 2026-11-14 00:33:28 | 418 | 5.32% | 5.50% | 5.25% | 3h 53m 34s | 4h 12m 15s |
+
+Stochastic depth reduced test error by 0.54 percentage points and logged training time by 20.0% relative to the local constant-depth baseline. The reproduced stochastic-depth error was 0.25 percentage points above the paper's result. [Paper, Table 1](https://arxiv.org/pdf/1603.09382v3#page=7)
+
+## Project meeting notes
+
 [E4040_Meeting_Notes_and_Timeline.md](https://github.com/user-attachments/files/34602162/E4040_Meeting_Notes_and_Timeline.md)
 ## Meeting notes — November 9, 2026 at 5:02
 
