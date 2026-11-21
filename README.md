@@ -75,3 +75,53 @@ These are working dates. Adjust them once the course posts the submission deadli
 | Final three days before submission | Verify the code from a fresh checkout, finish the course-template report, and package the model and PDF. | A runnable Classroom repository, a contribution table, and the PDF ready for each member to upload to CourseWorks. |
 
 **Suggested leads.** Member 1 leads data preparation and evaluation. Member 2 leads the ResNet implementation and baseline training. Member 3 leads the skipping policies and timing. Each member also runs an experiment, reviews another member's work, and writes up their results.
+
+
+## Meeting notes — November 21, 2026
+
+### Decision: two new survival-probability experiments
+
+We will run two additional CIFAR-10 ResNet-110 experiments:
+
+| Experiment | Final-block survival probability | Status |
+| --- | --- | --- |
+| A: Original stochastic depth | Constant 0.50 | Completed |
+| B: Stronger fixed skipping | Constant 0.45 | Planned |
+| C: Time-dependent skipping | Linearly decreases from 0.90 to 0.30 | Planned |
+
+These values refer to the final residual block. Within each epoch,
+survival probability still decreases with block depth:
+
+p_l(e) = 1 - (l / 54) × (1 - q(e))
+
+For 500 epochs, indexed e = 0, ..., 499:
+- Experiment B: q(e) = 0.45.
+- Experiment C: q(e) = 0.90 - 0.60 × e / 499.
+
+### Research questions
+
+- B vs A: Does stronger fixed skipping improve generalization?
+- C vs A and B: Does running more blocks early and skipping more
+  blocks later improve the accuracy–training-cost tradeoff?
+
+### Comparison limitation
+
+B and C do not have equal expected training computation.
+C has an average final-block survival probability of 0.60,
+whereas B uses 0.45 throughout training. Therefore, any accuracy
+difference cannot be attributed solely to the schedule.
+
+A constant-0.60 experiment would provide a matched expected-compute
+comparison for C, but it is not included in the current two-run plan.
+
+### Next steps
+
+- Implement the two settings and verify scheduling and checkpoint recovery.
+- Train both models from scratch for 500 epochs, initially using seed 1.
+- Keep the existing data split, batch size, augmentation, optimizer,
+  and learning-rate schedule unchanged.
+- Define and document validation/test scaling before training.
+- Select checkpoints using validation error.
+- Record training loss, validation error, selected-checkpoint test error,
+  training time, and actual block execution counts.
+- Compare with the archived baseline and stochastic-depth results.
