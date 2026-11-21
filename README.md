@@ -98,6 +98,41 @@ For 500 epochs, indexed e = 0, ..., 499:
 - Experiment B: q(e) = 0.45.
 - Experiment C: q(e) = 0.90 - 0.60 × e / 499.
 
+### Experiment C: implementation details
+
+We use a linear schedule over 500 epochs, indexed from e = 0 to 499.
+The final-block survival probability is:
+
+q(e) = 0.90 - 0.60 × e / 499
+
+For residual block l = 1, ..., 54:
+
+p_l(e) = 1 - (l / 54) × (0.10 + 0.60 × e / 499)
+
+At the beginning of each epoch, update all block survival probabilities.
+For every training minibatch, independently sample one Bernoulli gate
+per residual block using its current survival probability:
+
+- Gate = 1: execute the residual branch.
+- Gate = 0: bypass the residual branch and retain the shortcut.
+
+The gate is shared across all images in the minibatch. A skipped
+residual branch must bypass its convolution and BatchNorm operations.
+
+For validation and testing, execute all residual branches and scale
+each branch output by its survival probability at the checkpoint's
+training epoch. Save the epoch and schedule configuration with each
+checkpoint so evaluation and resumed training use the correct values.
+
+This evaluation rule is a design choice for our extension. Since
+scaling varies across checkpoints and methods, comparisons evaluate
+the complete training-and-inference procedure.
+
+Our hypothesis is that frequent block execution early in training
+supports feature learning, while increased random skipping later
+may improve generalization. The endpoints 0.90 and 0.30 are experimental
+hyperparameters; improved performance is not guaranteed.
+
 ### Research questions
 
 - B vs A: Does stronger fixed skipping improve generalization?
