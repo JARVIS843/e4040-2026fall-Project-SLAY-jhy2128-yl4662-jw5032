@@ -1,0 +1,2 @@
+# Preserve archived result bytes and recognize their CRLF line endings.
+results/cifar110/** -text whitespace=cr-at-eol

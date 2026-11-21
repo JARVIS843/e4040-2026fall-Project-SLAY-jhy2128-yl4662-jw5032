@@ -1,0 +1,3 @@
+dataset,seed,protocol,paper_constant_seconds,paper_stochastic_seconds,observed_constant_seconds,observed_stochastic_seconds,observed_speedup,observed_time_reduction_pct
+cifar10,1,paper,74520,54420,17511.340259700013,14014.092279200035,1.249552,19.971332
+cifar100,1,paper,75060,55200,16789.197850300166,13531.190343799986,1.240778,19.405379

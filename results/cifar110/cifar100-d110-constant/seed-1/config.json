@@ -1,0 +1,43 @@
+{
+  "experiment": "cifar100-d110-constant",
+  "config": {
+    "dataset": "cifar100",
+    "depth": 110,
+    "schedule": "constant",
+    "survival_end": 1.0,
+    "augmentation": true,
+    "epochs": 500,
+    "batch_size": 128,
+    "base_lr": 0.1,
+    "drops": [
+      250,
+      375
+    ],
+    "warmup": 0,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "validation_interval": 0,
+    "expected_error": 27.76,
+    "expected_seconds": 75060,
+    "expected_error_90": null
+  },
+  "seed": 1,
+  "split_seed": 1,
+  "protocol": "paper",
+  "smoke": false,
+  "synthetic": false,
+  "imagenet_subset": false,
+  "limit": null,
+  "epochs": 500,
+  "batch_size": 128,
+  "micro_batch_size": 128,
+  "eval_batch_size": 128,
+  "workers": 0,
+  "cpu_threads": 4,
+  "deterministic": false,
+  "device": "cuda",
+  "data_dir": "data/cifar100",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "gpu": "NVIDIA GeForce RTX 5080"
+}

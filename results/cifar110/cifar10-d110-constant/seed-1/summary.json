@@ -1,0 +1,12 @@
+{
+  "selected_error": 6.04,
+  "selected_val_error": 5.92,
+  "selected_epoch": 312,
+  "best_step": 109824,
+  "epoch90_error": null,
+  "elapsed_seconds": 18613.056134699997,
+  "training_seconds": 17511.340259700013,
+  "protocol": "paper",
+  "smoke": false,
+  "synthetic": false
+}

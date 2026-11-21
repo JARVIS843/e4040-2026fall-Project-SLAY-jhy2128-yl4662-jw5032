@@ -1,0 +1,86 @@
+{
+  "recorded_at_utc": "2026-11-18T07:03:34+00:00",
+  "timestamp_basis": "Completion times are the original summary.json file modification times, converted to America/New_York (EST, UTC-05:00).",
+  "configuration_normalization": "Only config.json:data_dir is changed from the original machine-specific absolute path to data/<dataset>. metrics.csv and summary.json are copied byte-for-byte.",
+  "source_layout": "runs/<experiment>/seed-1/",
+  "experiments": {
+    "cifar10-d110-constant": {
+      "completed_at_est": "2026-11-13T20:20:25-05:00",
+      "completed_epochs": 500,
+      "files": {
+        "config.json": {
+          "source_sha256": "33a929b8c1d04f89c4a1385090a0e991ab3da891b2e8b97bd3dd03c6cd91553a",
+          "packaged_sha256": "c689df1875e2c325b0598ee76a10d3af74b93489df0e1110a4a961a0b2cfcd8f"
+        },
+        "metrics.csv": {
+          "source_sha256": "dc47ff253a9b033b5b325cbaa56d4d2a865343df9976ab1dad3745bcc57a58d9",
+          "packaged_sha256": "dc47ff253a9b033b5b325cbaa56d4d2a865343df9976ab1dad3745bcc57a58d9"
+        },
+        "summary.json": {
+          "source_sha256": "9462a8af870668cecb7e1cd2c149bb58f3866c997ee7bda1389e663d316dec3b",
+          "packaged_sha256": "9462a8af870668cecb7e1cd2c149bb58f3866c997ee7bda1389e663d316dec3b"
+        }
+      }
+    },
+    "cifar10-d110-linear-p050": {
+      "completed_at_est": "2026-11-14T00:33:28-05:00",
+      "completed_epochs": 500,
+      "files": {
+        "config.json": {
+          "source_sha256": "f17e9be8d493164aa63c613efa5a583c11934911a05269bcd04a90346de7958e",
+          "packaged_sha256": "2423b299912148a9329f6b8f20478834fb2dbedd6cbabf484fe74ec50511f6ff"
+        },
+        "metrics.csv": {
+          "source_sha256": "c6d3fc37936751888e9c1671d31a9bca9bb3ff4ee3a0f7fb405838957e78ec34",
+          "packaged_sha256": "c6d3fc37936751888e9c1671d31a9bca9bb3ff4ee3a0f7fb405838957e78ec34"
+        },
+        "summary.json": {
+          "source_sha256": "c2b65ba4273e69a0d716ef3799543144fc6ac58d0fcd4740b47ff832edcc1fe4",
+          "packaged_sha256": "c2b65ba4273e69a0d716ef3799543144fc6ac58d0fcd4740b47ff832edcc1fe4"
+        }
+      }
+    },
+    "cifar100-d110-constant": {
+      "completed_at_est": "2026-11-14T17:15:56-05:00",
+      "completed_epochs": 500,
+      "files": {
+        "config.json": {
+          "source_sha256": "96d033849e3e5c331bf1c825146564949fcb3ee862c74199bae9805e6b8cfbae",
+          "packaged_sha256": "a2f6126a31bf3d99e1cef66ed2a7372ac54ac68eb18d4948e50288cca9ae9774"
+        },
+        "metrics.csv": {
+          "source_sha256": "13eb1551dd35a0d8a2a989df5dfea48827c451dc6911e10104d2edf60c08f0a8",
+          "packaged_sha256": "13eb1551dd35a0d8a2a989df5dfea48827c451dc6911e10104d2edf60c08f0a8"
+        },
+        "summary.json": {
+          "source_sha256": "959b7ad5bff958cfeaf774979a50ab90ccb0dd54f7bd12659b58c0d214320459",
+          "packaged_sha256": "959b7ad5bff958cfeaf774979a50ab90ccb0dd54f7bd12659b58c0d214320459"
+        }
+      }
+    },
+    "cifar100-d110-linear-p050": {
+      "completed_at_est": "2026-11-14T09:22:35-05:00",
+      "completed_epochs": 500,
+      "files": {
+        "config.json": {
+          "source_sha256": "39c1b39d28c0d4dd9b3dc7cb135da3286d9c61ce46e79aa1d7bc6809b9ef7169",
+          "packaged_sha256": "024329673e54237641d7711bb7e205b498913334852e41e37dfe4448a48772b1"
+        },
+        "metrics.csv": {
+          "source_sha256": "b5af4243bbb3efa5b2a51e9e62114c353dac87b31863cf3c58a3c81e28275fb2",
+          "packaged_sha256": "b5af4243bbb3efa5b2a51e9e62114c353dac87b31863cf3c58a3c81e28275fb2"
+        },
+        "summary.json": {
+          "source_sha256": "458538c7965397ea8a574d956ff48a4d708a0edbb691f3b37f9832bf929f0591",
+          "packaged_sha256": "458538c7965397ea8a574d956ff48a4d708a0edbb691f3b37f9832bf929f0591"
+        }
+      }
+    }
+  },
+  "derived_files_sha256": {
+    "comparison.csv": "bca03005911be76b3b835cc1da5de66e9a9452c0ac10a3883bec6a19de5942ee",
+    "timing.csv": "ca13d77a926a61998bba8f840edcd8178933961e5ec4eeda57aa668f2b5ee7bd",
+    "figures/figure3-cifar.png": "ea8f07e0dd2b31ae42303c630a826f5bdf130f9ee470d5bcfa26e9745930dd57",
+    "figures/figure7-gradients.png": "c55c6f9e8a0ce75f0fabdf3446d01a28155a19f80715f431d331bf4540a67bf7"
+  }
+}

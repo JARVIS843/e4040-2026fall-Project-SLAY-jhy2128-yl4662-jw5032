@@ -4,16 +4,37 @@ ECBM4040 Final Project
 
 The [reproduction guide](REPRODUCTION.md) covers the PyTorch implementation in this repository, including setup, the four main CIFAR runs, checkpoint recovery, and result reporting. The meeting notes below record the original team plan, including its proposed TensorFlow/Keras implementation.
 
-## CIFAR-10 reproduction results
+## Completed CIFAR reproduction
 
-Both ResNet-110 runs used CIFAR-10 with augmentation, 500 epochs, batch size 128, training and split seeds of 1, and the `paper` protocol on one NVIDIA GeForce RTX 5080. The reported test error comes from the checkpoint with the lowest validation error. Completion timestamps come from the saved run summaries and use Eastern Standard Time (UTC−05:00).
+All four ResNet-110 experiments completed 500 epochs with data augmentation, batch size 128, training seed 1, split seed 1, and the `paper` protocol on one NVIDIA GeForce RTX 5080. Each dataset uses 45,000 training, 5,000 validation, and 10,000 test images. The reported test error is taken from the first checkpoint attaining the lowest validation error.
 
-| Method | Completed (EST) | Selected epoch | Validation error | Test error | Paper test error | Training time | Train and evaluation time |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Constant depth | 2026-11-13 20:20:25 | 312 | 5.92% | 6.04% | 6.41% | 4h 51m 51s | 5h 10m 13s |
-| Stochastic depth, linear decay to 0.5 | 2026-11-14 00:33:28 | 418 | 5.32% | 5.50% | 5.25% | 3h 53m 34s | 4h 12m 15s |
+| Dataset | Method | Selected epoch | Validation error | Test error | Paper test error | Difference (percentage points) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| CIFAR-10 | Constant depth | 312 | 5.92% | 6.04% | 6.41% | −0.37 |
+| CIFAR-10 | Stochastic depth | 418 | 5.32% | 5.50% | 5.25% | +0.25 |
+| CIFAR-100 | Constant depth | 330 | 26.88% | 26.97% | 27.76% | −0.79 |
+| CIFAR-100 | Stochastic depth | 458 | 24.94% | 24.97% | 24.98% | −0.01 |
 
-Stochastic depth reduced test error by 0.54 percentage points and logged training time by 20.0% relative to the local constant-depth baseline. The reproduced stochastic-depth error was 0.25 percentage points above the paper's result. [Paper, Table 1](https://arxiv.org/pdf/1603.09382v3#page=7)
+Stochastic depth uses linearly decaying survival probabilities with a final survival probability of 0.5. It reduced local test error by 0.54 percentage points on CIFAR-10 and 2.00 percentage points on CIFAR-100. These are single-seed results. The CIFAR-100 baseline reference follows Table 1, which gives 27.76%; the same paper labels Figure 3 with 27.88% and states 27.22% in the text. [Paper, Table 1 and Section 4](https://arxiv.org/pdf/1603.09382v3#page=7)
+
+### Completion timestamps and timing
+
+Completion timestamps are the original summary-file modification times in Eastern Standard Time (UTC−05:00).
+
+| Dataset | Method | Completed (EST) | Training time | Training and evaluation time |
+| --- | --- | --- | ---: | ---: |
+| CIFAR-10 | Constant depth | 2026-11-13 20:20:25 | 4h 51m 51s | 5h 10m 13s |
+| CIFAR-10 | Stochastic depth | 2026-11-14 00:33:28 | 3h 53m 34s | 4h 12m 15s |
+| CIFAR-100 | Constant depth | 2026-11-14 17:15:56 | 4h 39m 49s | 4h 57m 10s |
+| CIFAR-100 | Stochastic depth | 2026-11-14 09:22:35 | 3h 45m 31s | 4h 2m 50s |
+
+Logged training time decreased by 20.0% on CIFAR-10 and 19.4% on CIFAR-100. The timers measure work inside the epoch loop. Paused time, environment setup, and checkpoint serialization are excluded. CIFAR-100 constant-depth training resumed after epoch 8. Some early CIFAR-10 baseline epochs overlapped timing probes, so the timing reductions are observational measurements.
+
+### Archived results
+
+The [results archive](results/cifar110/README.md) includes per-epoch metrics, summaries, portable run settings, completion timestamps, source hashes, and generated comparison and timing tables. The [reproduction guide](REPRODUCTION.md) includes commands for training and regenerating the figures.
+
+![CIFAR-10 and CIFAR-100 test-error and training-loss curves](results/cifar110/figures/figure3-cifar.png)
 
 ## Project meeting notes
 

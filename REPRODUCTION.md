@@ -46,6 +46,16 @@ Each command runs the constant-depth and stochastic-depth models sequentially. T
 
 The CIFAR-100 constant-depth reference uses Table 1. Figure 3 labels it 27.88%, and the text gives 27.22%. [Paper, Table 1 and Section 4](https://arxiv.org/pdf/1603.09382v3#page=7)
 
+## Inspect the completed runs
+
+All four CIFAR ResNet-110 experiments have completed 500 epochs. The [main README](README.md) compares the measured errors with the paper. The [results archive](results/cifar110/README.md) contains the per-epoch metrics, summaries, run settings, completion timestamps, and figures.
+
+Regenerate reports directly from the archived records using the command below.
+
+```powershell
+& $py -m stochastic_depth.report --runs-dir results/cifar110 --output-dir reports/cifar110
+```
+
 ## Resume and report
 
 Stop training with **Ctrl+C** in the PowerShell window running it. A checkpoint is written after each completed epoch. Resume a single interrupted experiment with its original arguments, including any custom data directory, batch size, seed, protocol, or output directory. Repeat `--download` if useful. After the resumed experiment finishes, start any remaining experiments by name.

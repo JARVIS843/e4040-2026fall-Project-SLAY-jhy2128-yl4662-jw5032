@@ -1,0 +1,5 @@
+experiment,seed,status,protocol,dataset,depth,schedule,survival_end,augmentation,batch_size,micro_batch_size,split_seed,error_metric,paper_error_pct,observed_error_pct,delta_percentage_points,selected_epoch,selected_step,paper_epoch90_error_pct,observed_epoch90_error_pct,epoch90_delta_percentage_points,paper_training_seconds,training_seconds,elapsed_seconds
+cifar10-d110-constant,1,complete,paper,cifar10,110,constant,1.0,True,128,128,1,test_top1,6.41,6.04,-0.37,312,109824,,,,74520,17511.340259700013,18613.056134699997
+cifar10-d110-linear-p050,1,complete,paper,cifar10,110,linear,0.5,True,128,128,1,test_top1,5.25,5.5,0.25,418,147136,,,,54420,14014.092279200035,15135.450961199993
+cifar100-d110-constant,1,complete,paper,cifar100,110,constant,1.0,True,128,128,1,test_top1,27.76,26.97,-0.79,330,116160,,,,75060,16789.197850300166,17829.87980879996
+cifar100-d110-linear-p050,1,complete,paper,cifar100,110,linear,0.5,True,128,128,1,test_top1,24.98,24.97,-0.01,458,161216,,,,55200,13531.190343799986,14569.68408430001
