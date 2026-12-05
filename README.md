@@ -36,6 +36,22 @@ The [results archive](results/cifar110/README.md) includes per-epoch metrics, su
 
 ![CIFAR-10 and CIFAR-100 test-error and training-loss curves](results/cifar110/figures/figure3-cifar.png)
 
+## Completed experiment B: survival probability 0.45
+
+The CIFAR-10 ResNet-110 run with fixed final-block survival probability 0.45 completed 500 epochs on December 5, 2026 at 09:28:04 EST (UTC−05:00). It uses training and split seeds of 1, batch size 128, and the same `paper` protocol as the archived controls. The validation-selected checkpoint is epoch 465, with 5.40% validation error and 5.77% test error.
+
+| CIFAR-10 method | Test error | Logged training time | Logged training and evaluation time |
+| --- | ---: | ---: | ---: |
+| Constant depth | 6.04% | 4h 51m 51s | 5h 10m 13s |
+| Stochastic depth, final survival 0.50 | 5.50% | 3h 53m 34s | 4h 12m 15s |
+| Stochastic depth, final survival 0.45 | 5.77% | 3h 43m 35s | 4h 1m 51s |
+
+Compared with the 0.50 run, the 0.45 run had 0.27 percentage points higher test error and 4.27% lower logged training time. Its test error was 0.27 percentage points below the constant-depth baseline. These are single-seed observations; timers exclude setup, pauses, and checkpoint writes.
+
+The [experiment B archive](results/cifar10-p045/README.md) includes the complete metrics, summary, portable configuration, completion timestamp, checksums, and the three-run comparison. Launch and resume instructions are in the [0.45 experiment guide](<0.45 depth/README.md>).
+
+![CIFAR-10 constant-depth and stochastic-depth comparisons](results/cifar10-p045/figures/comparison.png)
+
 ## Project meeting notes
 
 [E4040_Meeting_Notes_and_Timeline.md](https://github.com/user-attachments/files/34602162/E4040_Meeting_Notes_and_Timeline.md)
@@ -86,7 +102,7 @@ We will run two additional CIFAR-10 ResNet-110 experiments:
 | Experiment | Final-block survival probability | Status |
 | --- | --- | --- |
 | A: Original stochastic depth | Constant 0.50 | Completed |
-| B: Stronger fixed skipping | Constant 0.45 | Planned |
+| B: Stronger fixed skipping | Constant 0.45 | Completed, 5.77% test error |
 | C: Time-dependent skipping | Linearly decreases from 0.90 to 0.30 | Planned |
 
 These values refer to the final residual block. Within each epoch,
@@ -97,6 +113,8 @@ p_l(e) = 1 - (l / 54) × (1 - q(e))
 For 500 epochs, indexed e = 0, ..., 499:
 - Experiment B: q(e) = 0.45.
 - Experiment C: q(e) = 0.90 - 0.60 × e / 499.
+
+Experiment B is registered as `cifar10-d110-linear-p045`. Its [run guide](<0.45 depth/README.md>) includes the launch, smoke-test, and resume commands.
 
 ### Experiment C: implementation details
 

@@ -50,6 +50,8 @@ The CIFAR-100 constant-depth reference uses Table 1. Figure 3 labels it 27.88%, 
 
 All four CIFAR ResNet-110 experiments have completed 500 epochs. The [main README](README.md) compares the measured errors with the paper. The [results archive](results/cifar110/README.md) contains the per-epoch metrics, summaries, run settings, completion timestamps, and figures.
 
+Experiment B with final-block survival probability 0.45 also completed 500 epochs. Its validation-selected test error is 5.77%. The [experiment B archive](results/cifar10-p045/README.md) records its results and comparisons with the CIFAR-10 controls.
+
 Regenerate reports directly from the archived records using the command below.
 
 ```powershell
@@ -76,8 +78,9 @@ Each run writes settings to `config.json`, metrics to `metrics.csv`, an epoch-bo
 | `deep` | Two CIFAR-10 ResNet-1202 runs |
 | `imagenet` | Two ImageNet ResNet-152 runs with results at epochs 90 and 120 |
 | `sensitivity` | 49 survival-probability and depth configurations, two shared with `main` |
+| `extensions` | Experiment B, CIFAR-10 ResNet-110 with final-block survival probability 0.45 |
 
-`--group all` selects all 61 distinct configurations. `--group GROUP --list` inspects a group without training. For SVHN, `--download` retrieves the Format 2 train, extra, and test files. The validation set contains 400 train and 200 extra examples per class. Keeping the default `--workers 0` avoids replicating the large SVHN arrays across Windows worker processes.
+`--group all` selects 62 distinct configurations, including the original 61 paper configurations and Experiment B. The [0.45 experiment guide](<0.45 depth/README.md>) provides its launch and resume commands. `--group GROUP --list` inspects a group without training. For SVHN, `--download` retrieves the Format 2 train, extra, and test files. The validation set contains 400 train and 200 extra examples per class. Keeping the default `--workers 0` avoids replicating the large SVHN arrays across Windows worker processes.
 
 For ImageNet, use the ILSVRC 2012 classification archives and keep the devkit beside the image archives. The preparation command verifies the archives, unpacks them, and uses the official devkit to label the validation images. An existing class-organized dataset can be supplied via `--imagenet-dir` and must have matching WordNet class directories across `train/` and `val/`. Allow about 310 GB for assembly and extraction. [Official ILSVRC 2012 downloads](https://www.image-net.org/challenges/LSVRC/2012/2012-downloads.php) · [TorchVision archive checksums](https://github.com/pytorch/vision/blob/v0.23.0/torchvision/datasets/imagenet.py)
 

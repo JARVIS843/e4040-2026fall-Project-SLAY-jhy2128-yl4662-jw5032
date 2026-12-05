@@ -1,0 +1,4 @@
+experiment,method,seed,completed_at_est,epochs,selected_epoch,validation_error_pct,test_error_pct,training_seconds,elapsed_seconds,mean_active_blocks,expected_active_blocks
+cifar10-d110-constant,Constant depth,1,2026-11-13T20:20:25-05:00,500,312,5.92,6.04,17511.340259700013,18613.056134699997,54.0,54.0
+cifar10-d110-linear-p050,"Stochastic depth, final survival 0.50",1,2026-11-14T00:33:28-05:00,500,418,5.32,5.5,14014.092279200035,15135.450961199993,40.250414772727275,40.25
+cifar10-d110-linear-p045,"Stochastic depth, final survival 0.45",1,2026-12-05T09:28:04-05:00,500,465,5.4,5.77,13415.181606200054,14510.612459900123,38.878875,38.875

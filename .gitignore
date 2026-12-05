@@ -12,6 +12,8 @@ __pycache__/
 /data/
 /runs/
 /reports/
+/0.45 depth/runs/
+/0.45 depth/reports/
 *.pt
 *.pth
 *.ckpt

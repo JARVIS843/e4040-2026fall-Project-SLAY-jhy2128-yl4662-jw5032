@@ -1,0 +1,47 @@
+{
+  "recorded_at_utc": "2026-12-05T18:28:19+00:00",
+  "source_run": "0.45 depth/runs/cifar10-d110-linear-p045/seed-1/",
+  "completed_at_est": "2026-12-05T09:28:04-05:00",
+  "timestamp_basis": "Original summary.json file modification time converted to America/New_York (EST, UTC-05:00).",
+  "configuration_normalization": "Only config.json:data_dir is normalized to data/cifar10. metrics.csv and summary.json are copied byte-for-byte.",
+  "completed_epochs": 500,
+  "files": {
+    "config.json": {
+      "source_sha256": "a5c0319d14492241586e8285c914c848ee0921dd5fc73fe5104f78efa0c4672e",
+      "packaged_sha256": "5d44581e9ed9b7bdf5fea2d05909f517dc1e4685cb851260bc5917dd334d8936"
+    },
+    "metrics.csv": {
+      "source_sha256": "568ba0a175046565f8145727447fc6118df9194bd853c7ce56ea45966eadc280",
+      "packaged_sha256": "568ba0a175046565f8145727447fc6118df9194bd853c7ce56ea45966eadc280"
+    },
+    "summary.json": {
+      "source_sha256": "d3797330c6d69b4c2932aa62a344fb19583ff61827d3f29642817a4542de5e83",
+      "packaged_sha256": "d3797330c6d69b4c2932aa62a344fb19583ff61827d3f29642817a4542de5e83"
+    }
+  },
+  "controls": {
+    "cifar10-d110-constant": {
+      "archive_path": "results/cifar110/cifar10-d110-constant/seed-1/",
+      "completed_at_est": "2026-11-13T20:20:25-05:00",
+      "files_sha256": {
+        "config.json": "c689df1875e2c325b0598ee76a10d3af74b93489df0e1110a4a961a0b2cfcd8f",
+        "metrics.csv": "dc47ff253a9b033b5b325cbaa56d4d2a865343df9976ab1dad3745bcc57a58d9",
+        "summary.json": "9462a8af870668cecb7e1cd2c149bb58f3866c997ee7bda1389e663d316dec3b"
+      }
+    },
+    "cifar10-d110-linear-p050": {
+      "archive_path": "results/cifar110/cifar10-d110-linear-p050/seed-1/",
+      "completed_at_est": "2026-11-14T00:33:28-05:00",
+      "files_sha256": {
+        "config.json": "2423b299912148a9329f6b8f20478834fb2dbedd6cbabf484fe74ec50511f6ff",
+        "metrics.csv": "c6d3fc37936751888e9c1671d31a9bca9bb3ff4ee3a0f7fb405838957e78ec34",
+        "summary.json": "c2b65ba4273e69a0d716ef3799543144fc6ac58d0fcd4740b47ff832edcc1fe4"
+      }
+    }
+  },
+  "derived_files_sha256": {
+    "comparison.csv": "2be4e076c454ea806cd65e8e8910f3b3f2f66f3ca5fe1bc2635ec2d991d63190",
+    "README.md": "5f5baf1a515f45bf23d8d346c22029a8e08bb98ea45d32441b290b28658be3d6",
+    "figures/comparison.png": "71ae38aa17b438bfbeab0a351eabbc6301517ac22c4447a168c878334314ef61"
+  }
+}

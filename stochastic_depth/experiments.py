@@ -1,7 +1,7 @@
 """Experiment matrix for the final arXiv revision (1603.09382v3)."""
 
 EXPERIMENTS = {}
-GROUPS = {name: [] for name in ("main", "noaug", "deep", "imagenet", "sensitivity")}
+GROUPS = {name: [] for name in ("main", "noaug", "deep", "imagenet", "sensitivity", "extensions")}
 
 
 def add(group, dataset, depth, schedule, survival_end, *, augmentation=True,
@@ -73,6 +73,9 @@ for index, errors in enumerate((
 for schedule, count in (("linear", 4), ("uniform", 9)):
     for tenth in range(1, count + 1):
         add("sensitivity", "cifar10", 110, schedule, tenth / 10)
+
+# Experiment B uses a fixed final-block survival probability of 0.45.
+add("extensions", "cifar10", 110, "linear", 0.45)
 
 
 def learning_rate(config, epoch, protocol):
