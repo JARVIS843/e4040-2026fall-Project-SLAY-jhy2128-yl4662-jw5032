@@ -26,6 +26,9 @@ class Run:
 
     @property
     def method(self):
+        if "survival_time_schedule" in self.config:
+            time = self.config["survival_time_schedule"]
+            return f"Time-dependent stochastic depth ({time['start']:.2f} to {time['end']:.2f})"
         if self.config["survival_end"] == 1:
             return "Constant depth"
         return self.config["schedule"].capitalize() + " stochastic depth"
@@ -93,6 +96,7 @@ def comparisons(runs, output_dir):
                 "depth": config["depth"],
                 "schedule": config["schedule"],
                 "survival_end": config["survival_end"],
+                "survival_time_schedule": json.dumps(config.get("survival_time_schedule")),
                 "augmentation": config["augmentation"],
                 "batch_size": run.settings.get("batch_size"),
                 "micro_batch_size": run.settings.get("micro_batch_size"),
@@ -312,7 +316,8 @@ def sensitivity_figure(plt, runs, output_dir):
     cases = defaultdict(lambda: defaultdict(list))
     for run in runs:
         config = run.config
-        if run.error is not None and config["dataset"] == "cifar10" and config["augmentation"]:
+        if (run.error is not None and config["dataset"] == "cifar10" and config["augmentation"]
+                and "survival_time_schedule" not in config):
             survival = config["survival_end"]
             schedule = "constant" if survival == 1 else config["schedule"]
             protocol = run.summary.get("protocol") or ""
