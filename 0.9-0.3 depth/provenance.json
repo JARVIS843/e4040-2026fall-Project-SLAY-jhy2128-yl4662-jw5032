@@ -1,0 +1,50 @@
+{
+  "recorded_started_at": "2026-12-06T12:44:39-05:00",
+  "completed_epochs": 500,
+  "verification": {
+    "verified_at": "2026-12-06T15:37:51.003568-05:00",
+    "epoch": 424,
+    "final_survival": 0.3913827655310621,
+    "val_error": 5.16,
+    "test_error": 5.52,
+    "device": "cuda",
+    "checkpoint_sha256": "8a8268f2ef5fae10688a069e21b0c54ea1a9afc97741af86e1edf7db7dcc2897"
+  },
+  "source_run": "0.9-0.3 depth/runs/cifar10-d110-linear-p090-to-p030/seed-1",
+  "normalization": "Only archived config.json:data_dir is normalized; metrics and summary are byte-for-byte copies.",
+  "source_files_sha256": {
+    "config.json": "ffb8c4294f134d356d1984ff7f57efdfc1d2d8fdc5676ca0fb45bd2951636979",
+    "metrics.csv": "3fffadb97566c9d926a3d818b88c4eb82e88bfe2a1d229046cdf1fa3e10aceae",
+    "summary.json": "c83b4f44f5feae33f130105d919a4e26f49bd925e517480a5dedebbf13455214",
+    "best.pt": "8a8268f2ef5fae10688a069e21b0c54ea1a9afc97741af86e1edf7db7dcc2897",
+    "last.pt": "7038ac4710d1ab68cbe50f8db3f0cbc271e7292f225eb75f5e7d81d2c3f8d6c2"
+  },
+  "archive_files_sha256": {
+    "config.json": "db267e84eb1e774c0524d9cbf48553fb298c802059bc222854b11197b9433879",
+    "metrics.csv": "3fffadb97566c9d926a3d818b88c4eb82e88bfe2a1d229046cdf1fa3e10aceae",
+    "summary.json": "c83b4f44f5feae33f130105d919a4e26f49bd925e517480a5dedebbf13455214"
+  },
+  "controls": {
+    "results/cifar110/cifar10-d110-constant/seed-1": {
+      "config.json": "c689df1875e2c325b0598ee76a10d3af74b93489df0e1110a4a961a0b2cfcd8f",
+      "metrics.csv": "dc47ff253a9b033b5b325cbaa56d4d2a865343df9976ab1dad3745bcc57a58d9",
+      "summary.json": "9462a8af870668cecb7e1cd2c149bb58f3866c997ee7bda1389e663d316dec3b"
+    },
+    "results/cifar110/cifar10-d110-linear-p050/seed-1": {
+      "config.json": "2423b299912148a9329f6b8f20478834fb2dbedd6cbabf484fe74ec50511f6ff",
+      "metrics.csv": "c6d3fc37936751888e9c1671d31a9bca9bb3ff4ee3a0f7fb405838957e78ec34",
+      "summary.json": "c2b65ba4273e69a0d716ef3799543144fc6ac58d0fcd4740b47ff832edcc1fe4"
+    },
+    "results/cifar10-p045/cifar10-d110-linear-p045/seed-1": {
+      "config.json": "5d44581e9ed9b7bdf5fea2d05909f517dc1e4685cb851260bc5917dd334d8936",
+      "metrics.csv": "568ba0a175046565f8145727447fc6118df9194bd853c7ce56ea45966eadc280",
+      "summary.json": "d3797330c6d69b4c2932aa62a344fb19583ff61827d3f29642817a4542de5e83"
+    }
+  },
+  "derived_files_sha256": {
+    "comparison.csv": "a61e3dcff02942cd86e80df4c22bb6937664830b6dfdb594cf8ceba734959f3e",
+    "README.md": "a0e6d4d2b962c91eb0d3e204c6a92c4e3c9b94f746800dd1d4deea1ba48029be",
+    "figures/comparison.png": "ed54d58f7bdc5ccfcd85ea569de22e31a74037293e2f9bd04b240402062cd85d",
+    "figures/schedule-and-cost.png": "69ae66cd998897dd1b5f26aaca9636e346b24ac4c2c0af863eafbd3bb23e1a5b"
+  }
+}

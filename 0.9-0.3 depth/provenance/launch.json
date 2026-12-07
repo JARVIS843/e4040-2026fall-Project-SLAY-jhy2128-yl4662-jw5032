@@ -1,0 +1,20 @@
+{
+  "started_at": "2026-12-06T12:44:39-05:00",
+  "python": "3.13.16 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:24:22) [GCC 14.3.0]",
+  "executable": "/home/jarvis/ML/e4040-2026fall-Project-SLAY-jhy2128-yl4662-jw5032/.venv/bin/python",
+  "platform": "Linux-6.18.54.1-microsoft-standard-WSL2-x86_64-with-glibc2.31",
+  "source_sha256": {
+    "stochastic_depth/__init__.py": "a7fe1ef77f7ec16cc28a8c57b4bdeac30be9c309c8ddbd8ad4d9e8521261aac9",
+    "stochastic_depth/data.py": "e515d1987b7341b3e0df484a8831fdc255855141de85bfeb7646b06e5d99caa7",
+    "stochastic_depth/experiments.py": "6ccbafb0c47d54623af485b7d10f4367a63ecd4dc63856057aa31582574af180",
+    "stochastic_depth/fetch_imagenet.py": "29ff7a9a5552c59d84920d1ceaa1d4b9700dc3af3130b836e2b7474ca2f5f7d3",
+    "stochastic_depth/model.py": "7565a63b4858aa0169740d6b4631090c2b6126443d0c372b5c3a8cbd096fb564",
+    "stochastic_depth/report.py": "04a4d3e07272e07a5d3fccb590a071ff1e9a069e80446aa9b367b534ca219a82",
+    "stochastic_depth/train.py": "aa692450fcb4cb63dd8a6460ca2b2cf65af8149286d2493f541caa83e0192d5c"
+  },
+  "command": [
+    "/home/jarvis/ML/e4040-2026fall-Project-SLAY-jhy2128-yl4662-jw5032/.venv/bin/python",
+    "/home/jarvis/ML/e4040-2026fall-Project-SLAY-jhy2128-yl4662-jw5032/0.9-0.3 depth/run.py"
+  ],
+  "checkpoint_selection": "First minimum validation error; test error is never used for selection."
+}

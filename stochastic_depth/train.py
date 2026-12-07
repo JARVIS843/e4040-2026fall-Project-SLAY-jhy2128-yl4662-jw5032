@@ -16,13 +16,15 @@ from torch import nn
 from torch.utils.data import DataLoader, TensorDataset
 
 from .data import build_loaders
-from .experiments import EXPERIMENTS, GROUPS, learning_rate
+from .experiments import EXPERIMENTS, GROUPS, learning_rate, survival_at_epoch
 from .model import build_model
 
 
 FIELDS = (
     "epoch", "step", "event", "lr", "train_loss", "val_error", "test_error",
     "gradient_mean", "epoch_seconds", "active_blocks", "train_examples",
+    "final_survival", "expected_active_blocks", "optimizer_steps", "block_executions",
+    "block_execution_counts", "training_seconds",
 )
 
 
@@ -111,6 +113,7 @@ def error_rate(model, loader, device, limit):
 
 def train_case(name, args, device, case_dir):
     config = EXPERIMENTS[name]
+    temporal = "survival_time_schedule" in config
     dataset = config["dataset"]
     is_image = dataset == "imagenet"
     smoke = args.smoke_steps is not None
@@ -154,7 +157,7 @@ def train_case(name, args, device, case_dir):
         )
     train_loader, valid_loader, test_loader = loaders
     print(f"{name}: {device}; splits " + "/".join(str(len(item.dataset)) for item in loaders if item is not None), flush=True)
-    model = build_model(dataset, config["depth"], config["survival_end"], config["schedule"]).to(device)
+    model = build_model(dataset, config["depth"], survival_at_epoch(config, 1), config["schedule"]).to(device)
     if pin_memory:
         model.to(memory_format=torch.channels_last)
     optimizer = torch.optim.SGD(model.parameters(), lr=config["base_lr"], momentum=config["momentum"],
@@ -175,6 +178,12 @@ def train_case(name, args, device, case_dir):
         if previous_config != run_config:
             raise ValueError("Resume requires the original training arguments and environment.")
         model.load_state_dict(state["model"])
+        if temporal:
+            model.set_survival(survival_at_epoch(config, state["epoch"]), config["schedule"])
+            expected = dict(epoch=state["epoch"], final_survival=survival_at_epoch(config, state["epoch"]),
+                            probabilities=list(model.survival_probabilities))
+            if state.get("survival_state") != expected:
+                raise ValueError("Checkpoint survival metadata disagrees with its epoch/configuration.")
         optimizer.load_state_dict(state["optimizer"])
         restore_rng(state["rng"], loaders, device)
         train_log, start_epoch, step = state["metrics"], state["epoch"] + 1, state["step"]
@@ -189,6 +198,8 @@ def train_case(name, args, device, case_dir):
         val = error_rate(model, valid_loader, device, args.smoke_steps)
         test = None if test_loader is None else error_rate(model, test_loader, device, args.smoke_steps)
         row = dict(epoch=epoch, step=step, event=event, val_error=val, test_error=test)
+        if temporal:
+            row["final_survival"] = survival_at_epoch(config, epoch)
         if not is_image and (best is None or val < best["val_error"]):
             best = row.copy()
             best_weights = {key: tensor.detach().to(device="cpu", copy=True)
@@ -197,6 +208,8 @@ def train_case(name, args, device, case_dir):
         return row
 
     for epoch in range(start_epoch, epochs + 1):
+        if temporal:
+            model.set_survival(survival_at_epoch(config, epoch), config["schedule"])
         epoch_start = time.perf_counter()
         segment_start = epoch_start
         active_seconds = 0.0
@@ -205,10 +218,14 @@ def train_case(name, args, device, case_dir):
         model.train()
         stats = torch.zeros(2, device=device)
         examples = updates = active = 0
+        block_counts = [0] * len(model.blocks) if temporal else None
         for inputs, labels in islice(train_loader, args.smoke_steps):
             optimizer.zero_grad(set_to_none=not torch7)
             mask = model.sample_mask()
             active += sum(mask)
+            if temporal:
+                for index, executed in enumerate(mask):
+                    block_counts[index] += int(executed)
             size = labels.numel()
             for images, targets in zip(inputs.split(micro_batch), labels.split(micro_batch), strict=True):
                 logits = model(transfer(images, device, images=True), mask=mask)
@@ -245,11 +262,18 @@ def train_case(name, args, device, case_dir):
         elapsed_seconds += epoch_seconds
         row.update(lr=lr, train_loss=loss_total / examples, gradient_mean=gradient_total / updates,
                    epoch_seconds=epoch_seconds, active_blocks=active / updates, train_examples=examples)
+        if temporal:
+            row.update(expected_active_blocks=sum(model.survival_probabilities), optimizer_steps=updates,
+                       block_executions=active, block_execution_counts=json.dumps(block_counts),
+                       training_seconds=active_seconds)
         train_log.append(row)
         state = dict(run_config=run_config, model=model.state_dict(), optimizer=optimizer.state_dict(),
                      rng=rng_state(loaders, device), metrics=train_log, epoch=epoch, step=step,
                      best=best, best_weights=best_weights, elapsed_seconds=elapsed_seconds,
                      training_seconds=training_seconds)
+        if temporal:
+            state["survival_state"] = dict(epoch=epoch, final_survival=survival_at_epoch(config, epoch),
+                                          probabilities=list(model.survival_probabilities))
         atomic_write(last_path, lambda target: torch.save(state, target))
         save_csv(case_dir / "metrics.csv", train_log)
         error = row.get("val_error")
@@ -263,13 +287,26 @@ def train_case(name, args, device, case_dir):
     if is_image:
         epoch90 = next((row["val_error"] for row in train_log if row["epoch"] == 90), None)
     if best_weights is not None:
-        atomic_write(case_dir / "best.pt", lambda target: torch.save(best_weights, target))
-    save_json(summary_path, dict(
+        best_checkpoint = best_weights
+        if temporal:
+            from .model import survival_probabilities
+
+            q = survival_at_epoch(config, selected["epoch"])
+            best_checkpoint = dict(model=best_weights, run_config=run_config, epoch=selected["epoch"],
+                                   survival_state=dict(epoch=selected["epoch"], final_survival=q,
+                                       probabilities=list(survival_probabilities(len(model.blocks), q, config["schedule"]))))
+        atomic_write(case_dir / "best.pt", lambda target: torch.save(best_checkpoint, target))
+    summary = dict(
         selected_error=selected["val_error"] if is_image else selected["test_error"],
         selected_val_error=selected["val_error"], selected_epoch=selected["epoch"], best_step=selected["step"],
         epoch90_error=epoch90, elapsed_seconds=elapsed_seconds, training_seconds=training_seconds,
         protocol=args.protocol, smoke=smoke, synthetic=args.synthetic,
-    ))
+    )
+    if temporal:
+        summary.update(completed_epochs=epochs, selected_final_survival=survival_at_epoch(config, selected["epoch"]),
+                       evaluation_scaling=config["evaluation_scaling"],
+                       total_block_executions=sum(row["block_executions"] for row in train_log if row["event"] == "epoch"))
+    save_json(summary_path, summary)
 
 
 def main():

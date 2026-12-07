@@ -78,6 +78,37 @@ for schedule, count in (("linear", 4), ("uniform", 9)):
 add("extensions", "cifar10", 110, "linear", 0.45)
 
 
+EXPERIMENT_C = "cifar10-d110-linear-p090-to-p030"
+EXPERIMENTS[EXPERIMENT_C] = dict(
+    EXPERIMENTS["cifar10-d110-linear-p045"],
+    survival_end=0.30,
+    survival_time_schedule=dict(kind="linear", start=0.90, end=0.30, epochs=500),
+    evaluation_scaling="checkpoint_epoch",
+)
+GROUPS["extensions"].append(EXPERIMENT_C)
+
+
+def survival_at_epoch(config, epoch):
+    """Final-block survival for a 1-indexed training/checkpoint epoch.
+
+    Smoke runs retain the full configured schedule; a two-epoch smoke test
+    exercises epochs 1 and 2 of the 500-epoch schedule, not its two endpoints.
+    """
+    temporal = config.get("survival_time_schedule")
+    if temporal is None:
+        return config["survival_end"]
+    if temporal["kind"] != "linear" or temporal["epochs"] < 2:
+        raise ValueError("Expected a linear survival schedule of at least two epochs.")
+    if not 1 <= epoch <= temporal["epochs"]:
+        raise ValueError("Epoch is outside the configured survival schedule.")
+    start, end = temporal["start"], temporal["end"]
+    if not 0 <= start <= 1 or not 0 <= end <= 1:
+        raise ValueError("Survival endpoints must be between zero and one.")
+    if epoch == temporal["epochs"]:
+        return end
+    return start + (end - start) * (epoch - 1) / (temporal["epochs"] - 1)
+
+
 def learning_rate(config, epoch, protocol):
     """Return the learning rate for a 1-indexed epoch."""
     if epoch <= config["warmup"]:

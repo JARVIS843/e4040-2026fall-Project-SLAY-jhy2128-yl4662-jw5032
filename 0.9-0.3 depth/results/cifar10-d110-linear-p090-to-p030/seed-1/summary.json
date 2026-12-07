@@ -1,0 +1,16 @@
+{
+  "selected_error": 5.52,
+  "selected_val_error": 5.16,
+  "selected_epoch": 424,
+  "best_step": 149248,
+  "epoch90_error": null,
+  "elapsed_seconds": 10203.507056321014,
+  "training_seconds": 8707.910541319006,
+  "protocol": "paper",
+  "smoke": false,
+  "synthetic": false,
+  "completed_epochs": 500,
+  "selected_final_survival": 0.3913827655310621,
+  "evaluation_scaling": "checkpoint_epoch",
+  "total_block_executions": 7567630
+}

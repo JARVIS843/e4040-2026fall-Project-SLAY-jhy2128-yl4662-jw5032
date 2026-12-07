@@ -173,6 +173,14 @@ class StochasticResNet(nn.Module):
         draws = torch.rand(len(self.blocks), device="cpu")
         return tuple((draws < self._sampling_probabilities).tolist())
 
+    def set_survival(self, survival_end: float, schedule: str) -> None:
+        """Update both training gates and inference scales without drawing RNG."""
+        probabilities = survival_probabilities(len(self.blocks), survival_end, schedule)
+        self.survival_probabilities = probabilities
+        self._sampling_probabilities = torch.tensor(probabilities, dtype=torch.float32, device="cpu")
+        for block, probability in zip(self.blocks, probabilities, strict=True):
+            block.probability = probability
+
     def forward(self, x: Tensor, mask: Sequence[bool] | None = None) -> Tensor:
         if not self.training:
             mask = self._all_active
@@ -191,3 +199,24 @@ def build_model(
     dataset: str, depth: int, survival_end: float = 0.5, schedule: str = "linear"
 ) -> StochasticResNet:
     return StochasticResNet(dataset, depth, survival_end, schedule)
+
+
+def build_checkpoint_model(checkpoint: dict) -> StochasticResNet:
+    """Load a metadata-bearing checkpoint with its epoch's inference scaling.
+
+    Accepts trainer last.pt and Experiment C best.pt dictionaries. Legacy bare
+    weight dictionaries need their original configuration supplied separately.
+    """
+    from .experiments import survival_at_epoch
+
+    config = checkpoint["run_config"]["config"]
+    model = build_model(config["dataset"], config["depth"],
+                        survival_at_epoch(config, checkpoint["epoch"]), config["schedule"])
+    if "survival_time_schedule" in config:
+        expected = dict(epoch=checkpoint["epoch"],
+                        final_survival=survival_at_epoch(config, checkpoint["epoch"]),
+                        probabilities=list(model.survival_probabilities))
+        if checkpoint.get("survival_state") != expected:
+            raise ValueError("Checkpoint survival metadata disagrees with its epoch/configuration.")
+    model.load_state_dict(checkpoint["model"])
+    return model.eval()
