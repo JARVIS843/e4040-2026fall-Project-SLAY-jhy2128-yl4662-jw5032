@@ -103,7 +103,7 @@ We will run two additional CIFAR-10 ResNet-110 experiments:
 | --- | --- | --- |
 | A: Original stochastic depth | Constant 0.50 | Completed |
 | B: Stronger fixed skipping | Constant 0.45 | Completed, 5.77% test error |
-| C: Time-dependent skipping | Linearly decreases from 0.90 to 0.30 | Planned |
+| C: Time-dependent skipping | Linearly decreases from 0.90 to 0.30 | Completed, 5.52% test error |
 
 These values refer to the final residual block. Within each epoch,
 survival probability still decreases with block depth:
