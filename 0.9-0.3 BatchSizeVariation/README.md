@@ -1,0 +1,1 @@
+This is the start of the final attempt at optimizing Option C, where hyperparameter tuning would take place at a BatchSize level in order to attempt lowering the validation loss, to achieve better validation accuracy and converge better
