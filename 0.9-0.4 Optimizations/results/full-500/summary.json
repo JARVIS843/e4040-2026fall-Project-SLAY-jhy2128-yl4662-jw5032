@@ -1,0 +1,93 @@
+{
+  "completed_epochs": 500,
+  "early_stopped": false,
+  "original_stop": 415,
+  "primary": "loss",
+  "updated_at": "2026-12-19T18:46:49-05:00",
+  "additional": {
+    "training_seconds": 1314.6218041380016,
+    "epoch_seconds": 1397.601560697005,
+    "block_executions": 1157528,
+    "optimizer_steps": 29920
+  },
+  "checkpoints": [
+    {
+      "budget": 415,
+      "selection": "loss",
+      "epoch": 252,
+      "survival": 0.648496993987976,
+      "val_loss": 0.2044315566384691,
+      "val_accuracy": 93.84,
+      "test_loss": 0.21204440550580334,
+      "test_accuracy": 93.7,
+      "test_error": 6.3,
+      "sha256": "91f439d24993e874952466ff18b7ed080e1ade95f88529b4ac6fdcd838cbb29a"
+    },
+    {
+      "budget": 415,
+      "selection": "accuracy",
+      "epoch": 290,
+      "survival": 0.6104208416833667,
+      "val_loss": 0.2487275489616403,
+      "val_accuracy": 94.8,
+      "test_loss": 0.25238102171051846,
+      "test_accuracy": 94.25,
+      "test_error": 5.75,
+      "sha256": "a13829846fac6c98eb1d56c8f8cddf7fbe37be0879926d7b9b37f0095e15cff6"
+    },
+    {
+      "budget": 415,
+      "selection": "last",
+      "epoch": 415,
+      "survival": 0.4851703406813627,
+      "val_loss": 0.26487859125617713,
+      "val_accuracy": 94.44,
+      "test_loss": 0.26496450389693565,
+      "test_accuracy": 94.53,
+      "test_error": 5.47,
+      "sha256": "7ce5dc4b2a9d2ab9b8662170f6da26201a9910bfbf5ced252d1c0863399b88ed"
+    },
+    {
+      "budget": 500,
+      "selection": "loss",
+      "epoch": 252,
+      "survival": 0.648496993987976,
+      "val_loss": 0.2044315566384691,
+      "val_accuracy": 93.84,
+      "test_loss": 0.21204440550580334,
+      "test_accuracy": 93.7,
+      "test_error": 6.3,
+      "sha256": "fe02a723eb272b870b6f9e49e3281f18876c157cf3f0eb7945a9907bb5587905"
+    },
+    {
+      "budget": 500,
+      "selection": "accuracy",
+      "epoch": 495,
+      "survival": 0.4050100200400802,
+      "val_loss": 0.23489219121357183,
+      "val_accuracy": 94.92,
+      "test_loss": 0.23502077127871698,
+      "test_accuracy": 94.75,
+      "test_error": 5.25,
+      "sha256": "147e191bbc886cbfe2b067024b2f00556741de957feea7260be48a8abb1fdfec"
+    },
+    {
+      "budget": 500,
+      "selection": "last",
+      "epoch": 500,
+      "survival": 0.4,
+      "val_loss": 0.2381223244158687,
+      "val_accuracy": 94.74,
+      "test_loss": 0.23476729749783948,
+      "test_accuracy": 94.66,
+      "test_error": 5.34,
+      "sha256": "04687317546e36e2ecb607421cd67e1ba90a450553268356d118e5fb93d107bc"
+    }
+  ],
+  "total": {
+    "training_seconds": 8551.242694914003,
+    "epoch_seconds": 9023.551390695015,
+    "block_executions": 7809689,
+    "optimizer_steps": 176000
+  }
+}
