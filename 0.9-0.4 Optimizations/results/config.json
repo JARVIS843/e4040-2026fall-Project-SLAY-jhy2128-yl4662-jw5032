@@ -1,0 +1,62 @@
+{
+  "experiment": "cifar10-d110-linear-p090-to-p040-early-stop",
+  "config": {
+    "dataset": "cifar10",
+    "depth": 110,
+    "schedule": "linear",
+    "survival_end": 0.4,
+    "augmentation": true,
+    "epochs": 500,
+    "batch_size": 128,
+    "base_lr": 0.1,
+    "drops": [
+      250,
+      375
+    ],
+    "warmup": 0,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "validation_interval": 0,
+    "expected_error": null,
+    "expected_seconds": null,
+    "expected_error_90": null,
+    "survival_time_schedule": {
+      "kind": "linear",
+      "start": 0.9,
+      "end": 0.4,
+      "epochs": 500
+    },
+    "evaluation_scaling": "checkpoint_epoch"
+  },
+  "early_stopping": {
+    "monitor": "val_loss",
+    "after_epoch": 375,
+    "patience": 40,
+    "min_delta": 0.0
+  },
+  "protocol": "paper",
+  "seed": 1,
+  "split_seed": 1,
+  "batch_size": 128,
+  "eval_batch_size": 128,
+  "micro_batch_size": 128,
+  "workers": 0,
+  "cpu_threads": 4,
+  "epochs": 500,
+  "smoke": false,
+  "limit": null,
+  "data_dir": "data/cifar10",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "python": "3.13.16",
+  "source_sha256": {
+    "0.9-0.4 Optimizations/run.py": "ef1d6f2374b3989389826aee88a8e22d88192e91860a39c82e771b37d31d8009",
+    "0.9-0.4 Optimizations/experiment.py": "11ca40b2e255786d42399414e1058b4702599302343e1486ab76b7b746f34d43",
+    "stochastic_depth/model.py": "7565a63b4858aa0169740d6b4631090c2b6126443d0c372b5c3a8cbd096fb564",
+    "stochastic_depth/train.py": "aa692450fcb4cb63dd8a6460ca2b2cf65af8149286d2493f541caa83e0192d5c",
+    "stochastic_depth/data.py": "e515d1987b7341b3e0df484a8831fdc255855141de85bfeb7646b06e5d99caa7",
+    "stochastic_depth/experiments.py": "6ccbafb0c47d54623af485b7d10f4367a63ecd4dc63856057aa31582574af180"
+  }
+}

@@ -1,0 +1,77 @@
+{
+  "smoke": false,
+  "completed_epochs": 415,
+  "early_stopped": true,
+  "selection": "loss",
+  "checkpoints": {
+    "loss": {
+      "epoch": 252,
+      "q": 0.648496993987976,
+      "validation": {
+        "loss": 0.2044315566384691,
+        "error": 6.16,
+        "accuracy": 93.84,
+        "ece_pct": 2.7135530105104833,
+        "examples": 5000
+      },
+      "checkpoint_sha256": "91f439d24993e874952466ff18b7ed080e1ade95f88529b4ac6fdcd838cbb29a",
+      "clean_train": {
+        "loss": 0.014560389248460483,
+        "error": 0.38222222222222224,
+        "accuracy": 99.61777777777777,
+        "ece_pct": 0.5847309506073283,
+        "examples": 45000
+      },
+      "test": {
+        "loss": 0.21204440550580334,
+        "error": 6.3,
+        "accuracy": 93.7,
+        "ece_pct": 2.896182268366583,
+        "examples": 10000
+      }
+    },
+    "accuracy": {
+      "epoch": 290,
+      "q": 0.6104208416833667,
+      "validation": {
+        "loss": 0.2487275489616403,
+        "error": 5.2,
+        "accuracy": 94.8,
+        "ece_pct": 3.1913708097898517,
+        "examples": 5000
+      },
+      "checkpoint_sha256": "a13829846fac6c98eb1d56c8f8cddf7fbe37be0879926d7b9b37f0095e15cff6",
+      "clean_train": {
+        "loss": 0.001013189224818322,
+        "error": 0.015555555555555555,
+        "accuracy": 99.98444444444445,
+        "ece_pct": 0.06487912523588857,
+        "examples": 45000
+      }
+    },
+    "last": {
+      "epoch": 415,
+      "q": 0.4851703406813627,
+      "validation": {
+        "loss": 0.26487859125617713,
+        "error": 5.56,
+        "accuracy": 94.44,
+        "ece_pct": 3.831940636751504,
+        "examples": 5000
+      },
+      "checkpoint_sha256": "7ce5dc4b2a9d2ab9b8662170f6da26201a9910bfbf5ced252d1c0863399b88ed",
+      "clean_train": {
+        "loss": 0.00019812192942524816,
+        "error": 0.0022222222222222222,
+        "accuracy": 99.99777777777778,
+        "ece_pct": 0.014620922449768335,
+        "examples": 45000
+      }
+    }
+  },
+  "training_seconds": 7236.620890776001,
+  "train_validation_seconds": 7625.94982999801,
+  "total_block_executions": 6652161,
+  "optimizer_steps": 146080,
+  "verified_at": "2026-12-19T18:11:21-05:00"
+}

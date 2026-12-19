@@ -1,0 +1,6 @@
+/runs/
+/.cache/
+/logs/
+/status.json
+/.lock
+*.tmp

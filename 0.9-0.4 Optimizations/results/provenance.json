@@ -1,0 +1,22 @@
+{
+  "original_metrics_sha256": "3fffadb97566c9d926a3d818b88c4eb82e88bfe2a1d229046cdf1fa3e10aceae",
+  "training_sources": {
+    "0.9-0.4 Optimizations/run.py": "ef1d6f2374b3989389826aee88a8e22d88192e91860a39c82e771b37d31d8009",
+    "0.9-0.4 Optimizations/experiment.py": "11ca40b2e255786d42399414e1058b4702599302343e1486ab76b7b746f34d43",
+    "stochastic_depth/model.py": "7565a63b4858aa0169740d6b4631090c2b6126443d0c372b5c3a8cbd096fb564",
+    "stochastic_depth/train.py": "aa692450fcb4cb63dd8a6460ca2b2cf65af8149286d2493f541caa83e0192d5c",
+    "stochastic_depth/data.py": "e515d1987b7341b3e0df484a8831fdc255855141de85bfeb7646b06e5d99caa7",
+    "stochastic_depth/experiments.py": "6ccbafb0c47d54623af485b7d10f4367a63ecd4dc63856057aa31582574af180"
+  },
+  "files": {
+    "README.md": "4d86bd5cdb57a5d95c76606c9d0f9884038b0dcd8bd759e781650487e605039a",
+    "baseline.json": "7814bf50469ecb5c49d2715de71094c4f49f19fa039d06efbd6602e424255048",
+    "analysis.py": "8a7c45b80b8adba1f86adc7826db99d8a79fb6bde3d1866925916b603a27755b",
+    "report.py": "497f9dec5e2720b0cf51309a9e1d776a95c802a9ba4667010babe67a9a9740d2",
+    "results/metrics.csv": "2c5c948f7687ebfda59d847e36deba1abe4e6cca776a3887229a1f7afc45d44a",
+    "results/summary.json": "72cf3b73d05bdf6361370b75a212a9ad9381aec7e6fa74df062b86e8d7af8f5e",
+    "results/config.json": "7a142a3554ef29ed1799a8196ba03231a557b9ff6967889a4ac04e3a8e8ba76a",
+    "results/curves.png": "38da8bbc9c48f6f6918bfbe808b3db074a41d65e195bbaa21f4ea769553eab80",
+    "results/comparison.csv": "bfee5aef163e203eacae3b589efa2c7b421220053a5eaeb2ee1e942b905fe262"
+  }
+}

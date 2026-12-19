@@ -1,0 +1,26 @@
+{
+  "best": {
+    "epoch": 424,
+    "q": 0.3913827655310621,
+    "validation": {
+      "loss": 0.24016780740888635,
+      "error": 5.16,
+      "accuracy": 94.84,
+      "ece_pct": 3.3049613281911436,
+      "examples": 5000
+    },
+    "source_sha256": "8a8268f2ef5fae10688a069e21b0c54ea1a9afc97741af86e1edf7db7dcc2897"
+  },
+  "last": {
+    "epoch": 500,
+    "q": 0.3,
+    "validation": {
+      "loss": 0.22412045902383698,
+      "error": 5.56,
+      "accuracy": 94.44,
+      "ece_pct": 3.31142722089973,
+      "examples": 5000
+    },
+    "source_sha256": "7038ac4710d1ab68cbe50f8db3f0cbc271e7292f225eb75f5e7d81d2c3f8d6c2"
+  }
+}
