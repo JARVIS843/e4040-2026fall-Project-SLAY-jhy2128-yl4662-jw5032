@@ -1,6 +1,10 @@
 # Option C ablation on CIFAR-10
 
-The study compares six ResNet-110 training procedures that share their first 300 epochs. C0 starts from scratch and supplies the checkpoint. Each of C1–C5 starts separately at epoch 301. Running C0 never starts another experiment.
+All five experiments completed on their first attempt on December 20, 2026. Each resumed Seed 7 from the same C0 epoch-300 state and trained another 200 epochs. **C4 had the lowest validation-selected test error (5.28%), one fewer mistake than C0. C1 had the lowest epoch-500 test error (5.19%), three fewer mistakes than C0.** Those small differences do not establish a reliable winner.
+
+![Test error under both checkpoint rules and training minutes for epochs 301–500, C0 through C5](analysis/overview.png)
+
+The vertical dotted lines mark C0. Training time excludes validation and includes the teacher forward pass for C4 and C5. See the [exact scores and changes from C0](comparison.md) and each report below.
 
 | Experiment | Survival after epoch 300 | Learning rate after epoch 350 | Frozen teacher |
 | --- | --- | --- | --- |
@@ -11,11 +15,61 @@ The study compares six ResNet-110 training procedures that share their first 300
 | [C4 · Self-distillation](<C4 - Self-distillation/README.md>) | Linear to epoch 500 | Step | Yes |
 | [C5 · Plateau, cosine and distillation](<C5 - Plateau cosine and distillation/README.md>) | Plateau from epoch 400 | Cosine | Yes |
 
+## What happened when we combined strategies?
+
+The primary rule selects the first maximum validation accuracy over 500 epochs. The secondary rule compares all models at epoch 500. Both evaluate exactly 10,000 test images, so 0.01 percentage points corresponds to one image. A lower error is better.
+
+| Case | Selected epoch | Selected test error | Final test error | Mean validation accuracy, 461–500 | Mean validation loss, 461–500 | Training minutes, 301–500 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| C0 · Baseline | 496 | 5.29% | 5.22% | **94.829%** | 0.25104 | 52.2 |
+| C1 · Plateau | 464 | 5.48% | **5.19%** | 94.790% | 0.26508 | 52.3 |
+| C2 · Cosine | 492 | 5.43% | 5.30% | 94.7855% | 0.25765 | 53.9 |
+| C3 · Both schedules | 496 | 5.36% | 5.28% | 94.803% | 0.26753 | 52.2 |
+| C4 · Distillation | 484 | **5.28%** | 5.20% | 94.6935% | **0.24414** | 81.2 |
+| C5 · All three | 486 | 5.38% | 5.31% | 94.6975% | 0.25040 | 80.1 |
+
+**The two schedule changes helped each other under the primary rule.** C3 made 12 fewer errors than C1 and seven fewer than C2, though it still made seven more than C0. The accuracy interaction, (C3 − C2) − (C1 − C0), was +0.26 percentage points for the selected models and −0.01 at epoch 500. C1 alone moved by 29 test images between its selected and final checkpoints. This is why we keep the selection rule fixed across cases.
+
+![C0 to C3 validation accuracy, validation loss, training loss and calibration after the shared checkpoint](analysis/C3-comparison.png)
+
+**The plateau changed when loss improved.** Over epochs 376–400, validation loss was lower for C1 than C0 (0.25208 versus 0.26173). Over 461–500 the order reversed. C3 showed a similar late rise. Between those two windows C3 training loss fell from 0.02614 to 0.02289 while validation loss rose from 0.25894 to 0.26753. This is consistent with a widening generalization gap. The design changes both the rate of decline and how long survival stays at 0.40, so we cannot attribute the rise to either one alone.
+
+**Distillation helped probability estimates more than classification.** Adding the teacher to C3 reduced mean late validation loss by 0.01713, yet C5 made two more selected-checkpoint test errors and three more final errors. A model can assign higher probability to the true class without changing the most probable class. The teacher was frozen at epoch 283, when validation accuracy was 94.48%. Its predictions may preserve useful confidence information while also preserving some mistakes. We did not isolate that mechanism.
+
+![C5 compared with the baseline, both schedules and distillation alone](analysis/C5-comparison.png)
+
+Curves show complete trailing 10-epoch means starting at epoch 310. Shading marks epochs 351–400, the period when cosine replaces the step schedule. The dotted line marks the baseline learning-rate reduction at 376. Training loss is hard-label cross-entropy for every case. Validation calibration error uses 15 equal-width bins. See the [window measurements](analysis/windows.csv).
+
+## How much confidence should we place in the differences?
+
+- **The same images changed in both directions.** Against C4, the selected C5 model corrected 41 errors and introduced 51. At epoch 500 it corrected 26 and introduced 37. The [paired error counts](analysis/paired-errors.csv) give two-sided exact McNemar p-values of 0.348 and 0.207 respectively. None of the 15 pairwise test comparisons under either rule reached 0.05, even before adjusting for multiple comparisons. This does not establish equivalence. These comparisons address image-level disagreement on one test set, not variability across training seeds.
+- **Runs diverged before the cosine change.** C1 and C3 already differed at epoch 301 (validation loss 0.26990 versus 0.26982). C0 and C2 also differed then. Each pair had matching block execution counts and identical scheduled settings through 350. The first learning-rate difference is at 351. Numerical nondeterminism is plausible, but the logs cannot identify its cause. Matching per-block totals alone cannot prove identical minibatch masks.
+- **Seed 7 was selected.** These are five comparisons with one shared trajectory. Neither the seed screen nor the 200 post-branch epochs supply independent replicates. All six minimum-loss checkpoints were the same epoch-252 model, before any intervention. Use post-300 metrics to study loss.
+
+## Recommended next experiments
+
+1. **Measure repeatability first.** Replay the same branch twice from epoch 300 and compare the first update, batch order, masks and model weights. Enable deterministic operations where supported. For the cosine comparison, fork C0/C2 and C1/C3 separately at epoch 350, immediately before their learning rates diverge.
+2. **Repeat matched seeds.** Use the saved seed-4 and seed-5 finalists for an initial check and fresh prespecified seeds for confirmation. For each seed, train its own common prefix once, then compare paired differences. Keep validation-selected accuracy primary, track validation loss and calibration separately, and reserve test evaluation until choices are fixed.
+3. **Separate the missing combinations.** Add plateau with distillation and step LR, then cosine with distillation and linear survival. These complete the eight combinations and show whether either schedule changes the teacher's effect.
+4. **Test one adjustment at a time.** If late loss is the priority, compare C4's constant teacher weight of 0.15 with a taper to zero over epochs 401–500. If the plateau is the priority, try reaching 0.40 at epoch 450, shortening the plateau and slowing the preceding decline. Keep the other settings fixed. Neither change has been tested here.
+
+For an accuracy-focused baseline, retain C0 until the small differences replicate. For lower validation loss, C4 is the strongest follow-up, at about 55% more training time after epoch 300.
+
+## Verification and reproduction
+
+The [queue log](logs/overnight.log) and [status](logs/overnight.json) record the completed cases. All six histories match the shared prefix and their intended 500-epoch schedules. The audit checked the saved checkpoint hashes and reproduced validation and test accuracy and cross-entropy for all 12 previously evaluated models using frozen weights. Each paired comparison uses the same images in the same order. For the [exact McNemar test](https://www.statsmodels.org/stable/generated/statsmodels.stats.contingency_tables.mcnemar.html), the two discordant counts are compared against equal probability using a two-sided binomial test.
+
+From this directory, run `../.venv/bin/python -B plot_ablation.py` to regenerate charts and window statistics from CSVs. Run `../.venv/bin/python -B audit_results.py` to repeat the paired audit with the local checkpoints and dataset. Neither command trains a model.
+
+Run `bash 'Option C Ablation/overnight.sh'` from the repository root to launch the queue or recover after a shutdown. It runs C1 → C2 → C3 → C4 → C5 in a detached tmux session named `option-c-overnight`. Each case starts independently at epoch 301 using the same C0 state. Previously completed cases are checked and skipped. An interrupted case resumes from its own saved epoch. A failed process gets one automatic retry before the queue records the error and moves on. Check the final status for `complete` or `finished_with_errors`.
+
+On WSL with Windows PowerShell available, the queue requests that Windows stay awake during idle periods. It allows the display to turn off and releases the request on exit. Closing the lid, forcing sleep or shutting down WSL can still interrupt training. Use `--smoke` to check the five cases with the separate miniature checkpoint.
+
 ## Current seed selection
 
-C0 seed 1 remains paused at epoch 405. The [ten-seed screen](<C0 - Linear baseline/seed-screen/README.md>) uses training seeds 2–11 and keeps the split fixed at 1. To start or resume that screen, use `bash 'Option C Ablation/screen.sh'`. Use `screen.sh --case C1` through `--case C5` for future branches from its winner. The original `run.sh` commands below use the older seed-1 state.
+C0 seed 1 remains paused at epoch 405. The [ten-seed screen](<C0 - Linear baseline/seed-screen/README.md>) uses training seeds 2–11 and keeps the split fixed at 1. To start or resume that screen, use `bash 'Option C Ablation/screen.sh'`. Seed 7 won and supplied the shared state for C1–C5. The original `run.sh` commands below use the older seed-1 state.
 
-The new budget is 910 epochs to select and complete C0 plus 1,000 for five later branches, for 1,910 epochs if all six experiments run. This excludes the historical seed-1 experiment. Within a selected seed, the branches share the same epoch-300 checkpoint. Their results are conditional on the screening rule.
+The study used 910 epochs to select and complete C0 plus 1,000 for five branches, or 1,910 epochs in total. This excludes the historical seed-1 experiment. Within a selected seed, the branches share the same epoch-300 checkpoint. Their results are conditional on the screening rule.
 
 ## Shared protocol
 
@@ -23,7 +77,7 @@ We use the existing isolated environment and CIFAR-10 data, with split seed 1 an
 
 For one-based epoch t, the final block has survival q(t) = 0.90 − 0.50 × (t − 1) / 499 through epoch 300. Each of 54 residual blocks uses p(l,t) = 1 − l/54 × (1 − q(t)). Gates are independent across blocks and shared across the minibatch. Inference executes every branch and scales its output by its checkpoint probability. All cases use learning rate 0.1 for epochs 1–250 and 0.01 for epochs 251–350.
 
-C0 saves a separate copy of the entire training state at epoch 300 in `C0 - Linear baseline/runs/seed-1/shared.pt`. This includes model and BatchNorm buffers, optimizer momentum, all recorded epochs, the first best loss and accuracy snapshots, Python, NumPy, CPU and GPU random states, and data-loader generators. The runner verifies the copy against the live checkpoint and records a SHA-256 digest in `shared.json`. Other cases read that copy and verify it against the digest and C0 settings. Each maintains its own `last.pt` to recover after interruption.
+C0 saves a separate copy of the entire training state at epoch 300 in `C0 - Linear baseline/runs/seed-7/shared.pt`. This includes model and BatchNorm buffers, optimizer momentum, all recorded epochs, the first best loss and accuracy snapshots, Python, NumPy, CPU and GPU random states, and data-loader generators. The runner verifies the copy against the live checkpoint and records a SHA-256 digest in `shared.json`. Other cases read that copy and verify it against the digest and C0 settings. Each maintains its own `last.pt` to recover after interruption.
 
 Without screening, one seed requires 300 shared epochs plus six sets of 200 epochs, or 1,500 epochs of actual training. The 50% reduction against six independent runs counts epochs. The plateau changes branch counts, and distillation adds a teacher forward pass per batch. Report actual training time and student block executions separately. Hardware and numerical nondeterminism can affect comparisons with historical runs.
 

@@ -4,6 +4,12 @@
 
 Seed 7 completed 500 epochs on December 20, 2026. All five interventions start from its verified **epoch-300 checkpoint** and begin changing training at or after epoch 301. The [seed screen](seed-screen/README.md) explains how Seed 7 was selected and compares it with the first C0 attempt, paused at epoch 405. The historical 0.90 → 0.40 reference is a separate completed run.
 
+## Completed ablation
+
+All five branches finished. C4 led on validation-selected test error by one image over C0. C1 led at epoch 500 by three images. C0 retained the highest mean validation accuracy over epochs 461–500 (94.829%). See the [six-case analysis](../README.md) and [paired error counts](../analysis/paired-errors.csv) before interpreting the rankings.
+
+![Selected and final test error and post-300 training time for all six cases](../analysis/overview.png)
+
 ## Which checkpoint should each comparison use?
 
 | Role | Epoch | Last-block survival | Validation loss | Validation accuracy | Test loss | Test accuracy | Test error |
@@ -85,7 +91,7 @@ Use these 200 epochs for incremental cost comparisons. Include teacher inference
 - **Optimizer.** Training seed 7, batch size 128, 352 updates per epoch, Nesterov SGD, momentum 0.9, weight decay 0.0001 and hard-label cross-entropy. No early stopping, plateau, cosine decay or teacher. Learning rate is 0.1 through epoch 250, 0.01 through 375 and 0.001 through 500.
 - **Survival.** For epoch t from 1 to 500, q(t) = 0.90 − 0.50 × (t − 1) / 499. Block l from 1 to 54 survives with probability 1 − (l / 54) × (1 − q(t)). Each block draws one gate per minibatch. Evaluation runs all branches and scales each residual by its checkpoint probability.
 - **Environment.** RTX 5080 Laptop GPU, Python 3.13.16, PyTorch 2.8.0+cu128, CUDA 12.8, four CPU threads and zero loader workers. The [configuration](seed-screen/results/config.json) records source hashes.
-- **Budget.** Seed 7 used 176,000 updates, 2h 23m 30s of training and 2h 31m 30s including validation. The [entire screen](seed-screen/total-cost.json) used 910 epochs and 4h 49m 33s including validation. Five 200-epoch continuations would bring the study to 1,910 epochs, excluding the earlier paused attempt.
+- **Budget.** Seed 7 used 176,000 updates, 2h 23m 30s of training and 2h 31m 30s including validation. The [entire screen](seed-screen/total-cost.json) used 910 epochs and 4h 49m 33s including validation. Five 200-epoch continuations brought the study to 1,910 epochs, excluding the earlier paused attempt.
 
 From the repository root, rebuild the charts with `.venv/bin/python -B 'Option C Ablation/C0 - Linear baseline/plot_baseline.py'`. To launch a future branch from Seed 7, use `bash 'Option C Ablation/screen.sh' --case C1` with the appropriate case identifier. The original `run.sh` uses Seed 1. See the [study protocol](../README.md) and [selection report](seed-screen/README.md) for recovery and selection details.
 
