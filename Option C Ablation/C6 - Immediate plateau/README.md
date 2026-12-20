@@ -2,20 +2,26 @@
 
 Does reaching 0.40 in one step improve convergence over the gradual C1 ramp?
 
+**C6 reached high validation accuracy earlier, but the loss improvement was short-lived.** Using complete 20-epoch windows after the fork, C6 first averaged 94.8% validation accuracy at epoch 404. [C1](<../C1 - Survival plateau/README.md>) reached the same threshold at 494. C6 also saved about two minutes of training over epochs 301–500.
+
+The lowest loss came immediately at epoch 301. During every one of the final 40 epochs, C6 had lower training loss and higher validation loss than C1. Their late validation accuracies were within 0.011 percentage points. C6 made fewer test errors at the validation-selected checkpoint, while C1 led at epoch 500. The earlier crossing did not translate into a lasting lead.
+
+The [0.40 → 0.30 follow-up](<../C6.5 - Two-step plateau 0.40 to 0.30/README.md>) tested whether a second reduction could contain the late rise. It lowered validation loss relative to C6 throughout epochs 401–500, with more test errors under both selection rules.
+
 ## Design
 
-All four runs retain the first 300 epochs of the [Seed 7 baseline](<../C0 - Linear baseline/README.md>). At epoch 301 the deepest block’s survival probability drops from 0.6004 to 0.40 and stays there through epoch 500. Survival still declines linearly across the 54 blocks. The expected number of active blocks per training minibatch falls from 43.01 to 37.50. Evaluation uses all blocks with checkpoint-specific residual scaling.
+C6 retains the first 300 epochs of the [Seed 7 baseline](<../C0 - Linear baseline/README.md>). At epoch 301 the deepest block’s survival probability drops from 0.6004 to 0.40 and stays there through epoch 500. Survival still declines linearly across the 54 blocks. The expected number of active blocks per training minibatch falls from 43.01 to 37.50. Evaluation uses all blocks with checkpoint-specific residual scaling.
 
-The learning rate is 0.01 at epoch 301 and falls to 0.001 at epoch 376. Use hard-label cross-entropy. C0 reaches 0.40 at epoch 500 and C1 reaches it at 400. C6 gets 75 epochs at 0.40 before the learning rate drops. It also executes fewer blocks on average, so this comparison changes both transition timing and cumulative regularization.
+The learning rate is 0.01 at epoch 301 and falls to 0.001 at epoch 376. C6 uses hard-label cross-entropy. C0 reaches 0.40 at epoch 500 and C1 reaches it at 400. C6 gets 75 epochs at 0.40 before the learning rate drops. It also executes fewer blocks on average, so this comparison changes both transition timing and cumulative regularization.
 
 <!-- RESULTS:START -->
 ## Verified checkpoints
 
-| Selection | Epoch | Validation accuracy | Validation loss | Test accuracy | Test error |
-|---|---:|---:|---:|---:|---:|
-| Highest validation accuracy | 496 | 95.00% | 0.260484 | 94.65% | 5.35% |
-| Lowest validation loss | 301 | 94.36% | 0.220830 | — | — |
-| Final epoch | 500 | 94.78% | 0.264682 | 94.75% | 5.25% |
+| Selection | Epoch | Validation accuracy | Validation loss | Test accuracy | Test error | Test loss |
+|---|---:|---:|---:|---:|---:|---:|
+| Highest validation accuracy | 496 | 95.00% | 0.260484 | 94.65% | 5.35% | 0.248836 |
+| Lowest validation loss | 301 | 94.36% | 0.220830 | — | — | — |
+| Final epoch | 500 | 94.78% | 0.264682 | 94.75% | 5.25% | 0.251994 |
 
 This branch trained 200 epochs locally in 50.2 minutes, or 53.5 with validation. It executed 2,640,573 student residual blocks. The complete trajectory includes 176,000 optimizer updates.
 
@@ -53,4 +59,4 @@ These comparisons share one screened seed and a validation split already used fo
 
 ## Reproduction
 
-From the repository root, run `bash 'Option C Ablation/followup.sh' --case C6`. See the [follow-up study](../followup.md) and [original ablation](../README.md).
+The current queue reads C6 as a completed control. Its original launcher is archived locally under `.archive/immediate-plateau/` in the ablation directory. To reproduce the cross-run figures from saved metrics, run `../.venv/bin/python -B training_overview.py` from `Option C Ablation/`. See the [follow-up study](../followup.md) and [full ablation](../README.md).

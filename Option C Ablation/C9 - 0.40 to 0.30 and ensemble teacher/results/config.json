@@ -1,0 +1,104 @@
+{
+  "experiment": "C9 - 0.40 to 0.30 and ensemble teacher",
+  "config": {
+    "dataset": "cifar10",
+    "depth": 110,
+    "schedule": "linear",
+    "survival_end": 0.3,
+    "augmentation": true,
+    "epochs": 500,
+    "batch_size": 128,
+    "base_lr": 0.1,
+    "drops": [
+      250,
+      375
+    ],
+    "warmup": 0,
+    "momentum": 0.9,
+    "weight_decay": 0.0001,
+    "validation_interval": 0,
+    "expected_error": null,
+    "expected_seconds": null,
+    "expected_error_90": null,
+    "survival_time_schedule": {
+      "kind": "two_step_plateau",
+      "prefix": {
+        "kind": "linear",
+        "start": 0.9,
+        "end": 0.4,
+        "epochs": 500
+      },
+      "through_epoch": 300,
+      "steps": [
+        {
+          "epoch": 301,
+          "value": 0.4
+        },
+        {
+          "epoch": 401,
+          "value": 0.3
+        }
+      ]
+    },
+    "evaluation_scaling": "checkpoint_epoch"
+  },
+  "protocol": "two_step_plateau",
+  "seed": 7,
+  "split_seed": 1,
+  "batch_size": 128,
+  "eval_batch_size": 128,
+  "micro_batch_size": 128,
+  "workers": 0,
+  "cpu_threads": 4,
+  "epochs": 500,
+  "smoke": false,
+  "limit": null,
+  "data_dir": "data/cifar10",
+  "device": "cuda",
+  "gpu": "NVIDIA GeForce RTX 5080 Laptop GPU",
+  "torch_version": "2.8.0+cu128",
+  "cuda_version": "12.8",
+  "python": "3.13.16",
+  "source_sha256": {
+    "0.9-0.4 Optimizations/experiment.py": "11ca40b2e255786d42399414e1058b4702599302343e1486ab76b7b746f34d43",
+    "stochastic_depth/model.py": "7565a63b4858aa0169740d6b4631090c2b6126443d0c372b5c3a8cbd096fb564",
+    "stochastic_depth/train.py": "aa692450fcb4cb63dd8a6460ca2b2cf65af8149286d2493f541caa83e0192d5c",
+    "stochastic_depth/data.py": "e515d1987b7341b3e0df484a8831fdc255855141de85bfeb7646b06e5d99caa7",
+    "stochastic_depth/experiments.py": "6ccbafb0c47d54623af485b7d10f4367a63ecd4dc63856057aa31582574af180",
+    "Option C Ablation/protocol.py": "5a543fbfe1532ee7499bddda2be9be327bc997619599d4aea97b31f8016a9a86",
+    "Option C Ablation/run.py": "dd5e00b9f74fe33664352485813b57acfdca87910b434ad7dc71b28b48d0944d",
+    "Option C Ablation/screen.py": "60990e5596049bb551aea3acb01175b6d0384f3141aedba3a313b16faea020bd",
+    "Option C Ablation/followup.py": "6be9448b2625a5b024a75fcfd0a536b1c6d6b829344b8c47b27ca295a1ed81b9",
+    "Option C Ablation/C6.5 - Two-step plateau 0.40 to 0.30/train_variant.py": "06217a5929543902311f9ca8c43e92c3598fc7b107f835d020f2e67a79ecae60",
+    "Option C Ablation/plateau.py": "e3d0dcdff35032f2c36efa81ad49b02a8f7212221f6fa4bb77f103c36c831d8b"
+  },
+  "case": "C9",
+  "treatment": {
+    "plateau": true,
+    "cosine": false,
+    "distillation": true,
+    "earlier_lr": false,
+    "ensemble_teacher": true
+  },
+  "fork_epoch": 300,
+  "early_stopping": false,
+  "selection": "first maximum validation accuracy",
+  "plateau_epoch": 301,
+  "cosine_interval": null,
+  "teacher": {
+    "epochs": [
+      252,
+      283
+    ],
+    "temperature": 2.0,
+    "aggregation": "equal mean of softened probabilities",
+    "weight": 0.15,
+    "constant_through": 350,
+    "linear_to_zero_at": 500
+  },
+  "parent_sha256": "91c86a082a700f343fa54c48c62d3e0a51a946100ae2f174222b89faa873f322",
+  "resume_epoch": 300,
+  "resume_case": "C0",
+  "second_plateau_epoch": 401,
+  "baseline_sha256": "1702fe4a6b234e7f390a2ca0c4803f2ece07a4154cb45ee6158e7fb3d1462d40"
+}

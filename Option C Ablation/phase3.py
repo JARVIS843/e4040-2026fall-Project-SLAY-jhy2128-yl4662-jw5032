@@ -1,4 +1,4 @@
-"""Frozen C0–C9 inference, including C6.5. The comparison plan is fixed before reading any scores."""
+"""Frozen C0–C9.5 inference. The comparison plan is fixed before reading any scores."""
 import argparse
 from itertools import islice
 import json
@@ -12,9 +12,9 @@ HERE = Path(__file__).resolve().parent
 OUTPUT = HERE / "Phase 3 - Inference"
 TEMPERATURE = 1.5
 ORIGINAL = tuple(f"C{i}" for i in range(6))
-REPLACEMENTS = ("C6.5", "C7", "C8", "C9")
+REPLACEMENTS = ("C6.5", "C7", "C7.5", "C8", "C9", "C9.5")
 CASES = (*ORIGINAL, "C6", *REPLACEMENTS)
-GROUPS = {"C0–C5": ORIGINAL, "C6.5–C9": REPLACEMENTS, "C0–C9": CASES}
+GROUPS = {"C0–C5": ORIGINAL, "C6.5–C9.5": REPLACEMENTS, "C0–C9.5": CASES}
 ROLES = ("accuracy", "last")
 CONTROL_DIR = "C6.5 - Two-step plateau 0.40 to 0.30"
 
@@ -28,6 +28,8 @@ def final_epoch(case, smoke):
 
 
 def resume_epoch(case, smoke):
+    if case in ("C7.5", "C9.5"):
+        return 5 if smoke else 400
     if case == "C8":
         return 4 if smoke else 350
     return 3 if smoke else 300
@@ -49,6 +51,44 @@ def check_plateau(case, cfg, smoke, handoffs, baseline):
             or cfg["resume_epoch"] != resume or cfg["resume_case"] != source_case(case, resume, smoke)
             or (resume >= start and cfg.get("resume_sha256") != handoffs[resume])):
         raise ValueError(f"Wrong plateau or handoff for {case}")
+
+
+def check_delayed_teacher(cfg, loss, actual_sha):
+    teacher = cfg["teacher"]
+    if (teacher["epochs"] != [loss["epoch"]] or teacher["sha256"] != actual_sha
+            or loss["sha256"] != actual_sha):
+        raise ValueError("C7.5 requires the frozen C6.5 minimum-loss teacher")
+
+
+def check_ensemble(cfg, study, smoke, digest):
+    expected = json.loads(json.dumps(study.ensemble_spec(smoke, digest)))
+    if cfg.get("parent_sha256") != digest or cfg.get("teacher") != expected:
+        raise ValueError("C9.5 parent or ensemble teacher mismatch")
+
+
+def checkpoints(case, folder):
+    roles = (*ROLES, "loss") if case == "C6.5" else ROLES
+    return {role: folder / ("last.pt" if role == "last" else f"best_{role}.pt") for role in roles}
+
+
+def require_files(study, smoke):
+    """List all missing inputs before loading any models or dataset."""
+    unknown = [case for case in CASES if case not in study.CASES]
+    if unknown:
+        raise ValueError("Phase 3 requires registered cases " + ", ".join(unknown))
+    folders = {case: study.folder(case, smoke) for case in CASES}
+    files = [folders["C0"] / name for name in ("shared.pt", "shared.json")]
+    for case, folder in folders.items():
+        files.extend([folder / "config.json", folder / "summary.json", *checkpoints(case, folder).values()])
+        if case in REPLACEMENTS:
+            files.append(folder / "status.json")
+    for epoch in sorted({resume_epoch(c, smoke) for c in REPLACEMENTS}):
+        if epoch > (3 if smoke else 300):
+            files.extend(folders["C6.5"] / f"epoch-{epoch}.{ext}" for ext in ("json", "pt"))
+    missing = [str(p) for p in files if not p.is_file()]
+    if missing:
+        raise FileNotFoundError("Phase 3 requires all completed runs. Missing files\n" + "\n".join(missing))
+    return folders
 
 
 def check_inputs(study, folders, smoke, digest, sha):
@@ -78,8 +118,13 @@ def check_inputs(study, folders, smoke, digest, sha):
                 raise ValueError(f"Incomplete run for {case}")
             check_plateau(case, cfg, smoke, handoffs, baseline)
         configs[case], scores[case] = cfg, summary["checkpoints"]
+        for role, path in checkpoints(case, folder).items():
+            if sha(path) != scores[case][role]["sha256"]:
+                raise ValueError(f"Invalid checkpoint digest for {path}")
     if not smoke and [scores["C6.5"][r]["epoch"] for r in ("loss", "accuracy")] != [403, 494]:
         raise ValueError("Expected the frozen epoch-403 and epoch-494 C6.5 pair")
+    check_delayed_teacher(configs["C7.5"], scores["C6.5"]["loss"], sha(folders["C6.5"] / "best_loss.pt"))
+    check_ensemble(configs["C9.5"], study, smoke, digest)
     return configs, scores
 
 
@@ -147,13 +192,13 @@ def compare(logits, targets, aliases, split):
 @torch.inference_mode()
 def collect(smoke, device):
     # Import the new study before protocol puts the historical runner on sys.path.
-    import plateau as study
+    import delayed_ensemble as study
     from experiment import data, sha, transfer
     from run import load
 
     fork = 3 if smoke else 300
     seed = 5 if smoke else 7
-    folders = {case: study.folder(case, smoke) for case in CASES}
+    folders = require_files(study, smoke)
     shared = folders["C0"] / "shared.pt"
     digest = sha(shared)
     if digest != json.loads(shared.with_suffix(".json").read_text())["sha256"]:
@@ -201,13 +246,8 @@ def collect(smoke, device):
         predict("prefix", role, ck, dict(epoch=ck["epoch"], validation={
             k.removeprefix("val_"): v for k, v in row.items() if k.startswith("val_")}))
     for case, folder in folders.items():
-        roles = (*ROLES, "loss") if case == "C6.5" else ROLES
-        for role in roles:
-            path = folder / ("last.pt" if role == "last" else f"best_{role}.pt")
-            record = scores[case][role]
-            if sha(path) != record["sha256"]:
-                raise ValueError(f"Invalid checkpoint digest for {path}")
-            predict(case, role, load(path), record)
+        for role, path in checkpoints(case, folder).items():
+            predict(case, role, load(path), scores[case][role])
         print(f"Verified {case} selected and final predictions", flush=True)
     return [row for split in batches for row in compare(logits[split], targets[split], aliases, split)]
 
@@ -217,7 +257,7 @@ def plot(path, rows, split):
     matplotlib.use("Agg")
     from matplotlib import pyplot as plt
 
-    fig, axes = plt.subplots(1, 3, figsize=(12, 5.4), sharey=True)
+    fig, axes = plt.subplots(1, 3, figsize=(12, 6.2), sharey=True)
     fig.subplots_adjust(top=.77, bottom=.10, left=.06, right=.975, wspace=.16)
     styles = [("raw", "Selected", "#364d64", "o"), ("scaled", "T = 1.5", "#057b70", "s"),
               ("plus_loss", "+ early loss minimum", "#c55818", "^"),
@@ -250,7 +290,7 @@ def report(rows, split):
              f"Fixed temperature scaling lowered {split} cross-entropy for **{change} of {len(CASES)}** "
              "validation-selected checkpoints. Every top-1 prediction stayed the same. "
              "Each model keeps its own survival scales and BatchNorm statistics.", "",
-             "![Classification error, cross-entropy and calibration for all eleven cases including C6.5](comparison.png)", "",
+             "![Classification error, cross-entropy and calibration for all thirteen cases through C9.5](comparison.png)", "",
              f"## {split.capitalize()} results for validation-selected checkpoints", "",
              "| Case | Checkpoint | Accuracy | Raw loss | T = 1.5 loss | Raw ECE | T = 1.5 ECE |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
@@ -259,7 +299,7 @@ def report(rows, split):
         lines.append(f"| {case} | {raw['members']} | {raw['accuracy']:.2f}% | {raw['loss']:.5f} | "
                      f"{scaled['loss']:.5f} | {raw['ece_pct']:.2f}% | {scaled['ece_pct']:.2f}% |")
     lines += ["", "## Changes from each validation-selected model", "",
-              "Each row summarizes eleven paired comparisons on the same images. Positive accuracy changes "
+              "Each row summarizes thirteen paired comparisons on the same images. Positive accuracy changes "
               "are gains in percentage points. Negative loss changes indicate lower cross-entropy. "
               "Ties count as unchanged.", "",
               "| Inference rule | Higher accuracy | Median accuracy change | Lower loss | Median loss change |",
@@ -285,9 +325,12 @@ def report(rows, split):
             lines.append(f"| {group} | {label} | {r['passes']} | {r['accuracy']:.2f}% | {r['error']:.2f}% | "
                          f"{r['loss']:.5f} | {r['ece_pct']:.2f}% |")
     lines += ["", "## How to interpret the comparison", "",
-              "The full group includes C0–C6, C6.5 and the replacement C7–C9 runs. The four-model group "
-              "uses only the 0.40 → 0.30 version of C6.5 and its three follow-ups. C7 and C9 start "
-              "from the shared C0 state after epoch 300. C8 inherits C6.5 through epoch 350.", "",
+              "The full group includes C0–C6 and the six cases on the 0.40 → 0.30 schedule. The latter "
+              "group comprises C6.5, C7, C7.5, C8, C9 and C9.5. C7 and C9 branch from C0 at epoch 300. "
+              "C8 inherits C6.5 through epoch 350. C7.5 and C9.5 branch from C6.5 at epoch 400. "
+              "C7.5 trains with the frozen C6.5 epoch-403 teacher. C9.5 uses a weighted mean of softened "
+              "teacher probabilities, with 25% from C0 epoch 283 and 75% from C6.5 epoch 403. Only the "
+              "students contribute predictions for these two cases.", "",
               "The [score table](scores.csv) includes both selection rules. The selected model is the first "
               "maximum of validation accuracy. The final model uses the last epoch. The three within-run pairs "
               "combine the selected prediction with the shared early loss minimum, early accuracy peak or final "
@@ -303,7 +346,7 @@ def report(rows, split):
               "to select members, adjust weights or fit a temperature. Independent seeds would help establish "
               "whether the differences repeat.", "",
               "Run `../.venv/bin/python -B -u phase3.py` from the [ablation directory](../README.md) "
-              "with all eleven completed runs available locally to reproduce these measurements."]
+              "with all thirteen completed runs available locally to reproduce these measurements."]
     return "\n".join(lines) + "\n"
 
 
@@ -326,4 +369,7 @@ def main(smoke):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
-    main(parser.parse_args().smoke)
+    try:
+        main(parser.parse_args().smoke)
+    except (FileNotFoundError, ValueError) as exc:
+        parser.exit(1, f"{exc}\n")

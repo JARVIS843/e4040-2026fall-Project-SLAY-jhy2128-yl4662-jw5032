@@ -8,13 +8,14 @@ import sys
 
 from filelock import FileLock
 
-import plateau as study
+import delayed_ensemble as study
 from overnight import awake, now, preflight, read, write
 from experiment import sha
-from phase3 import plan
+from phase3 import plan, resume_epoch
 
 HERE = study.HERE
 ORDER = (*study.NEW, "phase3")
+TRAINERS = {"C7.5": "delayed.py", "C9.5": "delayed_ensemble.py"}
 
 
 def publish(completed):
@@ -27,21 +28,27 @@ def verified(case, smoke, digest):
     if not (work / "status.json").exists() or read(work / "status.json")["status"] != "complete":
         return False
     cfg, summary = (read(work / filename) for filename in ("config.json", "summary.json"))
-    fork, change, end = study.milestones(smoke)
-    start = change if case == "C8" else fork
+    fork, _, end = study.milestones(smoke)
+    start = resume_epoch(case, smoke)
     if (cfg["case"] != case or cfg["smoke"] != smoke or cfg["seed"] != (5 if smoke else 7)
             or cfg["experiment"] != study.NEW[case].name
             or cfg["baseline_sha256"] != sha(study.folder(study.CONTROL, smoke) / "last.pt")
             or cfg["config"]["survival_time_schedule"]["steps"] != [
                 dict(epoch=fork + 1, value=.4), dict(epoch=study.second_step(smoke), value=.3)]
             or cfg["protocol"] != "two_step_plateau" or cfg["second_plateau_epoch"] != study.second_step(smoke)
-            or cfg["resume_case"] != (study.CONTROL if case == "C8" else "C0")
+            or cfg["resume_case"] != (study.CONTROL if start > fork else "C0")
             or cfg["split_seed"] != 1 or cfg["parent_sha256"] != digest or cfg["resume_epoch"] != start
             or summary["case"] != case or summary["shared_sha256"] != digest or summary["smoke"] != smoke
             or summary["trained_here"] != end - start or summary["completed_epochs"] != end):
         raise ValueError(f"{case} output does not match the shared protocol")
-    if case == "C8" and cfg["resume_sha256"] != sha(study.handoff_path(smoke)):
+    if case == "C8" and cfg["resume_sha256"] != sha(study.prior.handoff_path(smoke)):
         raise ValueError("C8 did not use the C6.5 state")
+    if case in TRAINERS:
+        resume, teacher = study.single.sources(smoke)
+        if case == study.CASE:
+            teacher = study.ensemble_spec(smoke, digest)
+        if cfg["resume_sha256"] != resume or cfg["teacher"] != teacher:
+            raise ValueError(f"{case} handoff or delayed teacher mismatch")
     if set(summary["checkpoints"]) != {"accuracy", "loss", "last"}:
         raise ValueError(f"Incomplete checkpoint results for {case}")
     for role, ck in summary["checkpoints"].items():
@@ -63,11 +70,12 @@ def execute(case, smoke, digest, update):
         return "already verified"
     if inference:
         if not all(verified(c, smoke, digest) for c in study.NEW):
-            raise ValueError("Phase 3 needs verified C7, C8 and C9 runs")
+            raise ValueError("Phase 3 needs all five verified follow-up runs")
         root, command = HERE, ["phase3.py"]
         log_name = "phase3"
     else:
-        root, command = study.NEW[case], ["plateau.py", case]
+        root = study.NEW[case]
+        command = [TRAINERS.get(case, "plateau.py"), case]
         log_name = "training"
     log = root / "logs" / (log_name + ("-smoke" if smoke else "") + ".log")
     log.parent.mkdir(exist_ok=True)
@@ -102,6 +110,10 @@ def queue(smoke=False, only=None):
         raise ValueError("Unexpected screened winner")
     baseline = study.verify_baseline(smoke, digest)
     steps = (only,) if only else ORDER
+    if study.CASE in steps or "phase3" in steps:
+        study.ensemble_spec(smoke, digest)
+    elif study.single.CASE in steps:
+        study.single.sources(smoke)
     path = HERE / "logs" / ("followup-smoke.json" if smoke else "followup.json")
     state = dict(started=now(), pid=os.getpid(), seed=seed, parent_sha256=digest, status="running",
                  baseline=study.BASE.name, baseline_sha256=baseline,
@@ -119,7 +131,10 @@ def queue(smoke=False, only=None):
     save()
     try:
         for case in steps:
-            if case == "phase3" and any(v["status"] == "failed" for v in state["cases"].values()):
+            if case == study.CASE and "C9" in state["cases"] and state["cases"]["C9"]["status"] != "complete":
+                update(case, "blocked", reason="C9 has not passed verification")
+                continue
+            if case == "phase3" and any(v["status"] in ("failed", "blocked") for v in state["cases"].values()):
                 update(case, "blocked", reason="Missing verified runs")
                 break
             for attempt in (1, 2):
