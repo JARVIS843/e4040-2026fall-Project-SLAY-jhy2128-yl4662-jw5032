@@ -2,6 +2,36 @@
 
 We trained CIFAR-10 ResNet-110 with a gentler survival schedule than [Option C](<../0.9-0.3 depth/README.md>). The original early-stopping rule halted training at epoch 415. We then continued the same run for 85 more epochs to see whether further training improved validation loss or accuracy.
 
+## Training histories for all five settings
+
+The continued 0.90 → 0.40 run had the lowest test error **when selecting by validation accuracy** (5.25% at epoch 495). At the final epoch, fixed 0.50 had the lowest test error (5.30% versus 5.34% for the continued run). That final gap amounts to four images out of 10,000 in this single-seed comparison.
+
+| Final-block survival | Last epoch | First epoch at peak validation accuracy | Peak validation accuracy | Test error at that peak | Test error at last epoch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [Original 0.50](../results/cifar110/cifar10-d110-linear-p050/seed-1/metrics.csv) | 500 | 418 | 94.68% | 5.50% | **5.30%** |
+| [Fixed 0.45](../results/cifar10-p045/cifar10-d110-linear-p045/seed-1/metrics.csv) | 500 | 465 | 94.60% | 5.77% | 5.83% |
+| [0.90 → 0.30](<../0.9-0.3 depth/results/cifar10-d110-linear-p090-to-p030/seed-1/metrics.csv>) | 500 | 424 | 94.84% | 5.52% | 5.61% |
+| [0.90 → 0.40, early stop](results/metrics.csv) | 415 | 290 | 94.80% | 5.75% | 5.47% |
+| [0.90 → 0.40, continued](results/full-500/metrics.csv) | 500 | 495 | **94.92%** | **5.25%** | 5.34% |
+
+The table uses the same accuracy-based selection rule for all five rows. The original 0.90 → 0.40 experiment selected by validation loss, which still picks epoch 252. The [checkpoint scores](results/full-500/comparison.csv) include both rules.
+
+### Training loss and classification error
+
+The two 0.90 → 0.40 histories share every epoch through 415. Purple shows that shared history up to the dashed line. Red follows the same run for the remaining 85 epochs. Dotted lines mark learning-rate reductions at epochs 251 and 376.
+
+![Training loss, validation error and test error for all five settings, with full histories on the left and epochs 251–500 on the right](results/full-500/training-histories.png)
+
+Curves show trailing 10-epoch means, restarting at each learning-rate change. Diamonds show individual test evaluations for 0.90 → 0.40 at epochs 252, 290, 415, 495 and 500. The earlier three runs recorded test error every epoch but did not log per-epoch validation loss. The [validation loss chart below](#late-training) therefore covers only the 0.90 → 0.40 run.
+
+### Survival and branch activity
+
+![Final-block survival probability and observed active residual branches per minibatch across all five settings](results/full-500/survival-histories.png)
+
+The left panel shows the scheduled probability for the last block. The right panel shows the observed number of active branches out of 54 per batch, averaged over the same trailing windows. At the early stop, final-block survival was 0.4852. Only the continuation reached 0.40.
+
+To rebuild both figures from the archived CSVs and configurations, run `.venv/bin/python -B '0.9-0.4 Optimizations/plot_histories.py'` from the repository root.
+
 <!-- FULL:START -->
 ## What changed after epoch 415?
 

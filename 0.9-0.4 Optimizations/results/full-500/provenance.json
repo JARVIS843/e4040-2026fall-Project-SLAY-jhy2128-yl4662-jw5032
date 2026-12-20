@@ -1,7 +1,7 @@
 {
   "parent_sha256": "7ce5dc4b2a9d2ab9b8662170f6da26201a9910bfbf5ced252d1c0863399b88ed",
   "files": {
-    "README.md": "58a65c11066848c40307f443f29d2630d8e166b32556820ff25e5c299534f601",
+    "README.md": "e7ab21160b7fcf13c7084f51b2116b43ae3d6f7083ac79739fca81816856eda5",
     "README-early-stop.md": "4d86bd5cdb57a5d95c76606c9d0f9884038b0dcd8bd759e781650487e605039a",
     "continue_training.py": "d65dc02f2c19901ccbd4353cb1ffebadac9cf148b0c91cfa012660bea33cee8f",
     "continuation_report.py": "326a433c2921555d4ad7f06add7ce356c831e143760975a64f1cb64ffdda2f15",
@@ -10,6 +10,9 @@
     "results/full-500/summary.json": "267642e19c340af5d42015b549a459e2c07d8fb4e67a5fad33ab5811856b46e5",
     "results/full-500/metrics.csv": "13661478d4f5d66b0f6eb6ac23fcdc2cecbe7fc9bdd1678e6548cd7f60d1a19e",
     "results/full-500/comparison.csv": "562fb0e12e52326fe9565391abe14413b9fc67e8de26328ae4bf38d6cead1b4b",
-    "results/full-500/validation.png": "999aa0f41623e6d07264f0cd48a3e227ccce726637cbf5c5d85ba510cc527a4b"
+    "results/full-500/validation.png": "999aa0f41623e6d07264f0cd48a3e227ccce726637cbf5c5d85ba510cc527a4b",
+    "plot_histories.py": "fd1ec9073c7bb8b1d33b95f01142a2db7130448f131e6ad4c40f7dfdd29a1c8d",
+    "results/full-500/training-histories.png": "e94661e71caf14633c610da4b18ec5b779b8c7899c10efc2af77a1b60ad43b07",
+    "results/full-500/survival-histories.png": "6685369888d93ced9d4ce4fee6399031c2a1b4aea876ab60f6f5fa6715136296"
   }
 }
