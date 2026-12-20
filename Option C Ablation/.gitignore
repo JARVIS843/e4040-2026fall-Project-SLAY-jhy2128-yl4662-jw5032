@@ -2,3 +2,5 @@
 runs/
 logs/
 *.tmp
+
+.archive/

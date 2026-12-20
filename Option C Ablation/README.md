@@ -1,5 +1,11 @@
 # Option C ablation on CIFAR-10
 
+The [current C7–C9 study](followup.md) uses the completed [C6.5 run with 0.40 → 0.30 survival](<C6.5 - Two-step plateau 0.40 to 0.30/README.md>) as its control. The queue runs **C7 → C8 → C9 → [Phase 3 inference](<Phase 3 - Inference/README.md>)**. See the [launch and recovery instructions](#running-the-two-step-plateau-study).
+
+The [earlier C6.5 run](<C6.5 - Two-step plateau/README.md>) used 0.50 → 0.40. Both completed passes retain their original reports, metrics and checkpoints in separate folders.
+
+## Original C0–C5 results
+
 All five experiments completed on their first attempt on December 20, 2026. Each resumed Seed 7 from the same C0 epoch-300 state and trained another 200 epochs. **C4 had the lowest validation-selected test error (5.28%), one fewer mistake than C0. C1 had the lowest epoch-500 test error (5.19%), three fewer mistakes than C0.** Those small differences do not establish a reliable winner.
 
 ![Test error under both checkpoint rules and training minutes for epochs 301–500, C0 through C5](analysis/overview.png)
@@ -46,7 +52,9 @@ Curves show complete trailing 10-epoch means starting at epoch 310. Shading mark
 - **Runs diverged before the cosine change.** C1 and C3 already differed at epoch 301 (validation loss 0.26990 versus 0.26982). C0 and C2 also differed then. Each pair had matching block execution counts and identical scheduled settings through 350. The first learning-rate difference is at 351. Numerical nondeterminism is plausible, but the logs cannot identify its cause. Matching per-block totals alone cannot prove identical minibatch masks.
 - **Seed 7 was selected.** These are five comparisons with one shared trajectory. Neither the seed screen nor the 200 post-branch epochs supply independent replicates. All six minimum-loss checkpoints were the same epoch-252 model, before any intervention. Use post-300 metrics to study loss.
 
-## Recommended next experiments
+## Follow-up questions from C0–C5
+
+The two missing combinations from the original factorial design and the additional seed runs below remain open research questions. The current queue compares teacher choices and learning-rate timing under one survival schedule.
 
 1. **Measure repeatability first.** Replay the same branch twice from epoch 300 and compare the first update, batch order, masks and model weights. Enable deterministic operations where supported. For the cosine comparison, fork C0/C2 and C1/C3 separately at epoch 350, immediately before their learning rates diverge.
 2. **Repeat matched seeds.** Use the saved seed-4 and seed-5 finalists for an initial check and fresh prespecified seeds for confirmation. For each seed, train its own common prefix once, then compare paired differences. Keep validation-selected accuracy primary, track validation loss and calibration separately, and reserve test evaluation until choices are fixed.
@@ -54,6 +62,47 @@ Curves show complete trailing 10-epoch means starting at epoch 310. Shading mark
 4. **Test one adjustment at a time.** If late loss is the priority, compare C4's constant teacher weight of 0.15 with a taper to zero over epochs 401–500. If the plateau is the priority, try reaching 0.40 at epoch 450, shortening the plateau and slowing the preceding decline. Keep the other settings fixed. Neither change has been tested here.
 
 For an accuracy-focused baseline, retain C0 until the small differences replicate. For lower validation loss, C4 is the strongest follow-up, at about 55% more training time after epoch 300.
+
+## C6 and the motivation for two steps
+
+[C6](<C6 - Immediate plateau/README.md>) dropped the deepest block’s survival probability directly to 0.40 at epoch 301. Its validation loss reached a minimum of 0.22083 that epoch, then averaged 0.27094 over epochs 461–500. C6 recorded 5.35% test error at the validation-selected checkpoint and 5.25% at epoch 500. The completed C6 run remains the single-step control.
+
+The first C6.5 run delayed the drop to 0.40 until epoch 401. The second C6.5 run matched C6’s schedule through epoch 400 and reduced survival to 0.30 at epoch 401. Comparing these passes changes both plateau values. C6 provides the closest control for the second reduction in the new run.
+
+| C6.5 schedule | Peak validation accuracy | Peak epoch | Selected test error | Final test error | Mean validation loss, 461–500 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| [0.50 → 0.40](<C6.5 - Two-step plateau/README.md>) | 94.92% | 484 | 5.33% | 5.31% | 0.26263 |
+| [0.40 → 0.30](<C6.5 - Two-step plateau 0.40 to 0.30/README.md>) | 95.08% | 494 | 5.56% | 5.33% | 0.24166 |
+
+The second pass reduced late validation loss and raised peak validation accuracy. It made 23 more test errors at the validation-selected checkpoint and two more at epoch 500. Both passes used the same screened seed.
+
+## Running the two-step plateau study
+
+From the repository root, run `bash 'Option C Ablation/followup.sh'` to launch or resume the detached `option-c-followup` tmux session in the existing isolated environment. The queue runs C7, C8 and C9 on one GPU, then evaluates the frozen checkpoints. It reads the completed 0.40 → 0.30 C6.5 control without retraining it. The separate `overnight.sh` launcher covers only C1–C5.
+
+The control and all three branches share C0 through epoch 300. The deepest block’s survival probability stays at **0.40 for epochs 301–400** and **0.30 for epochs 401–500**. Survival still declines linearly across the 54 residual blocks.
+
+| Case | Change relative to the 0.40 → 0.30 control | First epoch at LR 0.001 | New training epochs |
+| --- | --- | ---: | ---: |
+| [C7](<C7 - 0.40 to 0.30 and decaying distillation/README.md>) | Frozen epoch-283 teacher with decaying influence | 376 | 200 |
+| [C8](<C8 - 0.40 to 0.30 and earlier learning rate/README.md>) | Earlier learning-rate reduction, hard labels only | 351 | 150 |
+| [C9](<C9 - 0.40 to 0.30 and ensemble teacher/README.md>) | Frozen epoch-252 and epoch-283 teachers with the same decay as C7 | 376 | 200 |
+
+C7 and C9 independently restore C0 at epoch 300. C8 restores the complete epoch-350 state from the 0.40 → 0.30 C6.5 run, including optimizer momentum and random generator states. This keeps the runs identical until their learning rates diverge and saves 50 epochs. The three branches require **550 new training epochs**.
+
+The teachers and student receive the same augmented batch. C7 and C9 use temperature 2 and a teacher weight of 0.15 through epoch 350. The weight then decreases by 0.001 per epoch to zero at epoch 500. C9 averages the two teachers’ softened class probabilities with equal weights. Compare C7 and C8 with C6.5, and C9 with C7 to isolate the teacher change.
+
+The [queue status](logs/followup.json) and [queue log](logs/followup.log) track each stage. Each branch records progress in `logs/training.log` and `runs/seed-7/status.json` inside its own directory. The queue checks each run, publishes its report, retries a failed stage once and continues independent work. After interruption, repeat the launch command to restore the last completed epoch and skip verified training. Keep WSL running. A Windows idle sleep request cannot prevent forced sleep or shutdown.
+
+Append `--case C7`, `--case C8` or `--case C9` to run one branch in the foreground. C8 requires the 0.40 → 0.30 C6.5 epoch-350 checkpoint. Append `--case phase3` for inference alone once all required runs are verified. Use `--smoke` for the separate miniature series with validation only and no published results.
+
+### Phase 3 inference
+
+[Phase 3](<Phase 3 - Inference/README.md>) compares 11 cases from Seed 7, covering C0–C6, the completed 0.40 → 0.30 C6.5 control and its three follow-ups. It checks raw scores, fixed temperature scaling at 1.5, checkpoint pairs and equal-weight ensembles across branches. One additional pair combines C6.5’s lowest-loss checkpoint at epoch 403 and highest-accuracy checkpoint at epoch 494. Compare their mean class probabilities with epoch 494 alone. The [fixed plan](phase3.py) produces 84 measurements per split, or 168 rows across validation and test. No additional seeds or model updates are involved.
+
+### Preserved earlier runs
+
+The original single-step C7 stopped after epoch 328. Its local files and launcher are archived in `.archive/immediate-plateau/`. The 0.50 → 0.40 series stopped during C7 after epoch 316. Its C7–C9 directories remain separate from the current study, with the previous queue logs and overview under `.archive/two-step-050-040/`. A verified copy of the earlier C6.5 control is under `.archive/C6.5-050-040/`. The current queue and inference comparisons exclude those superseded attempts.
 
 ## Verification and reproduction
 

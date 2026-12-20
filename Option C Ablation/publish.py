@@ -7,7 +7,8 @@ from protocol import CASES, schedule
 from experiment import atomic_write, evaluate, save_json, sha, timestamp, write_csv
 
 
-def finalize(folder, cfg, device, loaders, model_at, read_fork, *, report_dir=None):
+def finalize(folder, cfg, device, loaders, model_at, read_fork, *, report_dir=None,
+             epoch_schedule=schedule):
     smoke, case = cfg["smoke"], cfg["case"]
     state = torch.load(folder / "last.pt", map_location="cpu", weights_only=False)
     rows = state["metrics"]
@@ -17,7 +18,7 @@ def finalize(folder, cfg, device, loaders, model_at, read_fork, *, report_dir=No
             or (case != "C0" and digest != cfg["parent_sha256"])):
         raise ValueError("Run or common history mismatch")
     for epoch, row in enumerate(rows, 1):
-        q, lr = schedule(case, epoch)
+        q, lr = epoch_schedule(case, epoch)
         counts = json.loads(row["block_execution_counts"])
         steps = cfg["limit"] or 352
         if (row["epoch"] != epoch or row["lr"] != lr or row["final_survival"] != q
@@ -41,7 +42,7 @@ def finalize(folder, cfg, device, loaders, model_at, read_fork, *, report_dir=No
         if not smoke and name in ("accuracy", "last"):
             scores[name]["test"] = evaluate(model, loaders[2], device)
         print(f"Verified {name} checkpoint at epoch {row['epoch']}", flush=True)
-    start = 0 if case == "C0" else cfg["fork_epoch"]
+    start = 0 if case == "C0" else cfg.get("resume_epoch", cfg["fork_epoch"])
     summary = dict(case=case, smoke=smoke, verified_at=timestamp(), completed_epochs=len(rows),
                    primary="accuracy", checkpoints=scores, shared_sha256=digest,
                    optimizer_steps=rows[-1]["step"], trained_here=len(rows)-start)
