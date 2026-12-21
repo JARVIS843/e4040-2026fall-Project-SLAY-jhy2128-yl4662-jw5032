@@ -4,7 +4,7 @@
 
 The stronger finding concerns **validation loss**. C9 had lower cross-entropy than both C0 and the single-teacher C7 in every epoch from 301 to 500. It also took 99.4 minutes to train those epochs, compared with 52.2 for C0. For an accuracy-focused comparison, keep C0 as the baseline. For a study of loss and calibration, C9 is the strongest candidate to replicate. All runs share one screened training seed.
 
-[All scores](#all-completed-training-runs) · [Five follow-ups](followup.md) · [Study design](#shared-protocol) · [Verification and reproduction](#verification-and-reproduction)
+[Training scores](#all-completed-training-runs) · [Five follow-ups](followup.md) · [Phase 3 inference](#phase-3-inference) · [Study design](#shared-protocol) · [Reproduction](#verification-and-reproduction)
 
 ![Selected and fixed-epoch test errors, late validation loss and training time for all 14 completed runs](analysis/training-overview.png)
 
@@ -33,7 +33,7 @@ The **selected** model is the first epoch attaining the highest validation accur
 
 Late metrics average epochs 461–500. Training minutes cover epochs 301–500, including reused epochs and teacher forward passes, excluding validation. Bold values mark the best observation in each metric column. The [detailed summary](analysis/training-summary.csv) includes test accuracy, loss and calibration under both rules, minimum-loss epochs, time to each convergence threshold, newly trained epochs and student block counts.
 
-There are **13 current cases** plus the preserved original C6.5 pass. From here on, C6.5 refers to the **0.40 → 0.30** control. All five follow-ups used this schedule. The [separate inference report](<Phase 3 - Inference/README.md>) covers the Phase 3 stage that the queue completed automatically. Every score here comes from an individual trained model before inference adjustments.
+There are **13 current cases** plus the preserved original C6.5 pass. From here on, C6.5 refers to the **0.40 → 0.30** control. All five follow-ups used this schedule. Every score in the table above comes from an individual trained model before inference adjustments.
 
 ## What improved convergence?
 
@@ -86,11 +86,29 @@ The curves show trailing 10-epoch means. The dotted vertical line marks the drop
 
 C9 reached 94.5% first by epoch count, but its teachers made each epoch more expensive. From epoch 301, reaching that threshold took **40.4 training minutes for C9, 24.3 for C0 and 21.8 for C6.5**. C9 never sustained a 94.8% mean. C6.5 reached 94.8% in 25.1 minutes, compared with 48.8 for C0. Both delayed branches inherited the C6.5 crossing before they started independent training.
 
+## Phase 3 inference
+
+The [frozen-model study](<Phase 3 - Inference/README.md>) evaluated 98 inference settings on validation and test across all 13 current cases. An independent replay of the same checkpoints reproduced [all 196 measurements](<Phase 3 - Inference/scores.csv>) exactly. These evaluations required no further training.
+
+| Inference setting | Passes | Validation accuracy | Test accuracy | Test error | Test loss | Test calibration error |
+|---|---:|---:|---:|---:|---:|---:|
+| C9 at 487, original | 1 | 94.94% | 94.77% | 5.23% | 0.21352 | 3.14% |
+| C9 at 487, T = 1.5 | 1 | 94.94% | 94.77% | 5.23% | **0.16769** | **1.87%** |
+| C1 at 500, T = 1.5 | 1 | 94.78% | 94.81% | 5.19% | 0.18436 | 2.50% |
+| C9 at 487 + C0 at 283 | 2 | 94.74% | **94.83%** | **5.17%** | 0.20939 | 2.75% |
+| All 13 final models | 13 | 94.88% | 94.79% | 5.21% | 0.22070 | 3.24% |
+
+**Temperature scaling most directly addressed the original loss problem.** With T = 1.5, all 26 individual checkpoints had lower cross-entropy and calibration error on both splits. Every predicted class stayed the same. C9 at 487 had the lowest loss and calibration error on both splits after scaling. Its validation loss fell from 0.21932 to 0.17131. This is evidence of overconfidence in the trained model. It leaves the underlying training trajectory unchanged.
+
+**The observed accuracy gain from ensembling was small.** Averaging C9 at 487 with C0 at 283 corrected 55 test mistakes and introduced 49 relative to C9 alone. It made two fewer mistakes than C1 at 500, the strongest single model on test, but lost ten correct predictions on validation relative to C9 alone. Pairing each selected model with its final checkpoint beat the selected model in all 13 test comparisons and the final model alone in just four. None of the six larger ensembles beat its strongest member on test accuracy.
+
+For one-pass inference focused on reliable probabilities, the strongest result is C9 at 487 with T = 1.5. The two-pass accuracy result needs independent confirmation. See the [checkpoint comparisons](<Phase 3 - Inference/pair-gains.png>) for how the answer changes with the baseline.
+
 ## How much confidence should we place in the differences?
 
 1. **One selected seed.** The [seed screen](<C0 - Linear baseline/seed-screen/README.md>) trained seeds 2–11 to epoch 30 and continued the top three to 100. Each stage ranked the last ten epochs by mean validation accuracy, then lower mean loss and then smaller seed number. Seed 7 rose from third to first. All branches share its first 300 epochs. Each epoch and each related branch is a repeated observation on this trajectory.
 2. **Checkpoint and study selection.** Test scores played no role in choosing a checkpoint within a run. We did see earlier test results while designing later experiments, and the same 5,000 validation images informed screening, teacher selection and model selection. The rankings are exploratory. A difference of a few images can easily change under another selection rule.
-3. **Paired test evidence covers C0–C5 only.** The [paired audit](analysis/paired-errors.csv) found that selected C5 corrected 41 of C4’s mistakes and introduced 51. At epoch 500 it corrected 26 and introduced 37. Two-sided exact McNemar p-values were 0.348 and 0.207. None of the 15 test pairs under either checkpoint rule fell below 0.05 before correction. This cannot establish equivalence or measure variation across seeds.
+3. **The original significance tests cover C0–C5 only.** The [paired audit](analysis/paired-errors.csv) found that selected C5 corrected 41 of C4’s mistakes and introduced 51. At epoch 500 it corrected 26 and introduced 37. Two-sided exact McNemar p-values were 0.348 and 0.207. None of the 15 test pairs under either checkpoint rule fell below 0.05 before correction. Phase 3 reports descriptive counts of corrected and introduced mistakes. Neither comparison measures variation across seeds.
 4. **Numerical variation and design limits.** C1 and C3 differed at epoch 301 even though their learning rates first differed at 351. Matching per-block execution counts cannot establish identical minibatch masks or bitwise reproducibility. The original six cases omit two combinations of schedules and distillation. The delayed runs change teacher identity and weight as well as timing. Their comparisons with early runs cannot isolate the effect of delay.
 
 For confirmation, repeat C0, C1, C7 and C9 on the same prespecified independent seeds, sharing the prefix separately within each seed. Compare C9 with C7 for teacher choice and with C0 for the overall gain and training cost. Keep the checkpoint rule fixed, report paired differences across seeds, and reserve a fresh evaluation set for the final comparison. To isolate delay, keep the teacher pair, weights and total exposure matched while shifting the supervision window.
@@ -137,9 +155,12 @@ Run these commands from `Option C Ablation/` in the existing isolated environmen
 ```bash
 ../.venv/bin/python -B training_overview.py
 ../.venv/bin/python -B plot_ablation.py
+../.venv/bin/python -B phase3.py --report-only
 ```
 
 [training_overview.py](training_overview.py) rebuilds both study-wide figures and the summary CSV. [plot_ablation.py](plot_ablation.py) rebuilds the original C0–C5 charts and window statistics. For a separate frozen-model re-evaluation of those six cases, `../.venv/bin/python -B audit_results.py` requires the local checkpoints and CIFAR-10 data. The individual reports link to archived metrics, configurations and verified summaries.
+
+To replay the frozen checkpoints and compare with the existing Phase 3 scores without replacing them, run `../.venv/bin/python -B -u phase3.py --verify-only` from this directory. This requires the local checkpoints and CIFAR-10 data.
 
 ### Running the two-step plateau study
 

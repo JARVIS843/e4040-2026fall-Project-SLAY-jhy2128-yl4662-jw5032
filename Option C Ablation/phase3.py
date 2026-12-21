@@ -1,5 +1,6 @@
 """Frozen C0–C9.5 inference. The comparison plan is fixed before reading any scores."""
 import argparse
+import csv
 from itertools import islice
 import json
 import math
@@ -16,6 +17,7 @@ REPLACEMENTS = ("C6.5", "C7", "C7.5", "C8", "C9", "C9.5")
 CASES = (*ORIGINAL, "C6", *REPLACEMENTS)
 GROUPS = {"C0–C5": ORIGINAL, "C6.5–C9.5": REPLACEMENTS, "C0–C9.5": CASES}
 ROLES = ("accuracy", "last")
+PAIR_METHODS = ("plus_loss", "plus_peak", "plus_last")
 CONTROL_DIR = "C6.5 - Two-step plateau 0.40 to 0.30"
 
 
@@ -282,23 +284,109 @@ def plot(path, rows, split):
     plt.close(fig)
 
 
+def gains(rows, split, reference):
+    """Accuracy changes in percentage points for the three prespecified pairs."""
+    return [[round(rows[case, "accuracy", method, split]["accuracy"]
+                   - rows[case, reference, "raw", split]["accuracy"], 2)
+             for method in PAIR_METHODS] for case in CASES]
+
+
+def plot_gains(path, rows):
+    import matplotlib
+    matplotlib.use("Agg")
+    from matplotlib import pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+
+    ink, muted = "#152f47", "#476076"
+    colors = LinearSegmentedColormap.from_list("accuracy", ["#ce6939", "#fbfafa", "#008077"])
+    fig, axes = plt.subplots(1, 3, figsize=(12, 6.6), sharey=True)
+    fig.subplots_adjust(left=.087, right=.975, top=.754, bottom=.09, wspace=.12)
+    fig.text(.035, .93, "Does a second checkpoint improve accuracy?", fontsize=18, weight="bold", color=ink)
+    fig.text(.035, .878, "Each pair starts with the validation-selected model. Columns give the epoch added."
+             " Values are percentage-point changes.", color=muted, fontsize=10)
+    panels = [("validation", "accuracy", "Validation vs. selected"),
+              ("test", "accuracy", "Test vs. selected"), ("test", "last", "Test vs. final")]
+    for ax, (split, reference, title) in zip(axes, panels):
+        values = gains(rows, split, reference)
+        ax.imshow(values, aspect="auto", cmap=colors, vmin=-.46, vmax=.46, interpolation="nearest")
+        ax.set_title(title, fontsize=12, loc="left", color=ink, pad=10, weight="bold")
+        ax.set_xticks(range(3), ["+ 252", "+ 283", "+ 500"])
+        ax.set_yticks(range(len(CASES)), CASES)
+        ax.xaxis.tick_top()
+        ax.tick_params(colors=muted, length=0, pad=6)
+        ax.spines[:].set_visible(False)
+        for y, row in enumerate(values):
+            for x, value in enumerate(row):
+                ax.text(x, y, f"{value:+.2f}" if value else "0.00", va="center", ha="center",
+                        fontsize=10, color=ink if abs(value) < .35 else "white")
+        ax.set_xticks([.5, 1.5], minor=True)
+        ax.set_yticks([i+.5 for i in range(len(CASES)-1)], minor=True)
+        ax.tick_params(which="minor", length=0)
+        ax.grid(which="minor", color="white", linewidth=1.2)
+    fig.text(.035, .032, "Green indicates a gain. Orange indicates a loss. All comparisons use the same images within each split.",
+             fontsize=10, color=muted)
+    fig.savefig(path, dpi=160, format="png")
+    plt.close(fig)
+
+
+def pair_tables(rows):
+    lines = ["## What does each pair add?", "",
+             "Each pair averages the selected checkpoint’s probabilities with one other checkpoint’s. "
+             "Epochs 252 and 283 come from the shared C0 prefix. Epoch 500 comes from the same branch. "
+             "The right panel compares each pair with that branch’s final model alone.", "",
+             "![Accuracy differences on validation and test against selected and final models](pair-gains.png)", "",
+             "Wins, ties and losses count branches. Each median is the change in accuracy in percentage points.", "",
+             "| Added checkpoint | Validation vs selected | Median | Test vs selected | Median | Test vs final | Median |",
+             "|---|---:|---:|---:|---:|---:|---:|"]
+    groups = [gains(rows, split, role) for split, role in
+              (("validation", "accuracy"), ("test", "accuracy"), ("test", "last"))]
+    for j, label in enumerate(("C0 at 252", "C0 at 283", "Same branch at 500")):
+        cells = [label]
+        for group in groups:
+            changes = [row[j] for row in group]
+            cells += [f"{sum(v > 0 for v in changes)} / {changes.count(0)} / {sum(v < 0 for v in changes)}",
+                      f"{median(changes):+.2f}"]
+        lines.append("| " + " | ".join(cells) + " |")
+    lines += ["", "### Test accuracy by branch", "",
+              "| Case | Selected | Final | Selected + 252 | Selected + 283 | Selected + 500 |",
+              "|---|---:|---:|---:|---:|---:|"]
+    for case in CASES:
+        keys = [(role, "raw") for role in ROLES] + [("accuracy", method) for method in PAIR_METHODS]
+        scores = [rows[case, role, method, "test"]["accuracy"] for role, method in keys]
+        cells = [f"**{a:.2f}%**" if a == max(scores) else f"{a:.2f}%" for a in scores]
+        lines.append("| " + case + " | " + " | ".join(cells) + " |")
+    return lines + ["", "Bold marks the highest observed accuracy in each row, including ties. "
+                    "Choosing a different method per row using these test scores would bias the result.", ""]
+
+
 def report(rows, split):
     def score(c, method, role="accuracy"):
         return rows[c, role, method, split]
     change = sum(score(c, "scaled")["loss"] < score(c, "raw")["loss"] for c in CASES)
-    lines = ["# Phase 3 · Frozen checkpoint inference", "",
+    lines = ["# Phase 3 · Frozen checkpoint inference", ""]
+    if split == "test":
+        # Preserve the written analysis when the queue refreshes the measured tables.
+        path = OUTPUT / "README.md"
+        text = path.read_text() if path.is_file() else ""
+        start, end = "<!-- REVIEW:START -->", "<!-- REVIEW:END -->"
+        if start in text or end in text:
+            if text.count(start) != 1 or text.count(end) != 1 or text.index(end) < text.index(start):
+                raise ValueError("Check the Phase 3 review markers")
+            lines += [text[text.index(start):text.index(end)+len(end)], ""]
+        lines += pair_tables(rows)
+    lines += ["## Temperature scaling", "",
              f"Fixed temperature scaling lowered {split} cross-entropy for **{change} of {len(CASES)}** "
              "validation-selected checkpoints. Every top-1 prediction stayed the same. "
              "Each model keeps its own survival scales and BatchNorm statistics.", "",
              "![Classification error, cross-entropy and calibration for all thirteen cases through C9.5](comparison.png)", "",
-             f"## {split.capitalize()} results for validation-selected checkpoints", "",
+             f"### {split.capitalize()} results for validation-selected checkpoints", "",
              "| Case | Checkpoint | Accuracy | Raw loss | T = 1.5 loss | Raw ECE | T = 1.5 ECE |",
              "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
     for case in CASES:
         raw, scaled = score(case, "raw"), score(case, "scaled")
         lines.append(f"| {case} | {raw['members']} | {raw['accuracy']:.2f}% | {raw['loss']:.5f} | "
                      f"{scaled['loss']:.5f} | {raw['ece_pct']:.2f}% | {scaled['ece_pct']:.2f}% |")
-    lines += ["", "## Changes from each validation-selected model", "",
+    lines += ["", f"## {split.capitalize()} changes from each validation-selected model", "",
               "Each row summarizes thirteen paired comparisons on the same images. Positive accuracy changes "
               "are gains in percentage points. Negative loss changes indicate lower cross-entropy. "
               "Ties count as unchanged.", "",
@@ -315,16 +403,30 @@ def report(rows, split):
               f"The equal-weight mean of **{pair['members']}** reached {pair['accuracy']:.2f}% {split} "
               f"accuracy with cross-entropy {pair['loss']:.5f} and ECE {pair['ece_pct']:.2f}%. "
               f"Relative to the validation-accuracy checkpoint it corrected {pair['corrected']} mistakes "
-              f"and introduced {pair['introduced']}.", "",
-              "## Equal-weight ensembles across branches", "",
-              "| Group | Checkpoints | Passes | Accuracy | Error | Loss | ECE |",
-              "| --- | --- | ---: | ---: | ---: | ---: | ---: |"]
+              f"and introduced {pair['introduced']}.", ""]
+    if split == "test":
+        val = rows["C6.5", "accuracy", "plus_own_loss", "validation"]
+        lines += [f"On validation the same pair corrected {val['corrected']} mistakes and introduced "
+                  f"{val['introduced']}. On test, C6.5 at 500 alone reached "
+                  f"{score('C6.5', 'raw', 'last')['accuracy']:.2f}%, and pairing the selected C6.5 model "
+                  f"with C0 at 283 reached {score('C6.5', 'plus_peak')['accuracy']:.2f}%. "
+                  "The early loss minimum within C6.5 is distinct from the shared C0 minimum at 252.", ""]
+    lines += ["## Equal-weight ensembles across branches", "",
+              "| Group | Checkpoints | Passes | Accuracy | Error | Loss | ECE | Highest member accuracy |",
+              "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for group in GROUPS:
         for role, label in zip(ROLES, ("Selected", "Final")):
             r = score(group, "branches", role)
+            best = max(score(case, "raw", role)["accuracy"] for case in GROUPS[group])
             lines.append(f"| {group} | {label} | {r['passes']} | {r['accuracy']:.2f}% | {r['error']:.2f}% | "
-                         f"{r['loss']:.5f} | {r['ece_pct']:.2f}% |")
-    lines += ["", "## How to interpret the comparison", "",
+                         f"{r['loss']:.5f} | {r['ece_pct']:.2f}% | {best:.2f}% |")
+    wins = sum(score(group, "branches", role)["accuracy"] >
+               max(score(case, "raw", role)["accuracy"] for case in cases)
+               for group, cases in GROUPS.items() for role in ROLES)
+    lines += ["", f"Across the six group comparisons, {wins} ensembles exceeded their strongest member’s "
+              f"{split} accuracy. The last column gives a retrospective comparison. The models share a "
+              "training prefix, so additional passes can combine highly similar predictions.", "",
+              "## How to interpret the comparison", "",
               "The full group includes C0–C6 and the six cases on the 0.40 → 0.30 schedule. The latter "
               "group comprises C6.5, C7, C7.5, C8, C9 and C9.5. C7 and C9 branch from C0 at epoch 300. "
               "C8 inherits C6.5 through epoch 350. C7.5 and C9.5 branch from C6.5 at epoch 400. "
@@ -345,31 +447,95 @@ def report(rows, split):
               "The inference rules and temperature were fixed before this comparison. No test scores were used "
               "to select members, adjust weights or fit a temperature. Independent seeds would help establish "
               "whether the differences repeat.", "",
-              "Run `../.venv/bin/python -B -u phase3.py` from the [ablation directory](../README.md) "
-              "with all thirteen completed runs available locally to reproduce these measurements."]
+              "## Reproduction", "",
+              "From the [ablation directory](../README.md), run `../.venv/bin/python -B -u phase3.py --verify-only` "
+              "to recompute the fixed plan with the local checkpoints and compare every measurement with "
+              "[scores.csv](scores.csv). The check leaves the published results in place. "
+              "Use `--report-only` to rebuild the figures and tables from that CSV without model evaluation. "
+              "Omitting both flags reruns inference and publishes the scores and report."]
     return "\n".join(lines) + "\n"
 
 
-def main(smoke):
+def archived_rows(path, smoke=False):
+    """Read the fixed comparison grid, rejecting missing and duplicate measurements."""
+    splits = ("validation",) if smoke else ("validation", "test")
+    expected = {(c, role, method, split) for c, role, method, _ in plan() for split in splits}
+    rows = {}
+    with path.open(newline="") as stream:
+        for row in csv.DictReader(stream):
+            key = tuple(row[k] for k in ("group", "selection", "method", "split"))
+            if key in rows or key not in expected:
+                raise ValueError(f"Duplicate or unexpected score {key}")
+            for field in ("passes", "examples", "corrected", "introduced"):
+                row[field] = int(row[field])
+            for field in ("temperature", "accuracy", "error", "loss", "ece_pct"):
+                row[field] = float(row[field])
+                if not math.isfinite(row[field]):
+                    raise ValueError(f"Nonfinite {field} for {key}")
+            rows[key] = row
+    if expected != rows.keys():
+        raise ValueError(f"Missing measurements {expected - rows.keys()}")
+    return rows
+
+
+def verify_replay(rows, saved):
+    """Compare every score, checkpoint label, pass count and paired error count."""
+    if rows.keys() != saved.keys():
+        raise ValueError("Replay does not match the archived measurement grid")
+    for key, actual in rows.items():
+        for field, value in actual.items():
+            previous = saved[key][field]
+            if field in ("loss", "ece_pct"):
+                if math.isclose(value, previous, rel_tol=1e-5, abs_tol=1e-7):
+                    continue
+            if value != previous:
+                raise ValueError(f"Replay mismatch for {key} {field}: {value} vs {previous}")
+
+
+def publish_report(out, rows, smoke):
+    from run import atomic_write
+    split = "validation" if smoke else "test"
+    text = report(rows, split)
+    atomic_write(out / "comparison.png", lambda p: plot(p, rows, split))
+    if not smoke:
+        atomic_write(out / "pair-gains.png", lambda p: plot_gains(p, rows))
+    atomic_write(out / "README.md", lambda p: p.write_text(text))
+
+
+def main(smoke, verify_only=False, report_only=False):
+    out = HERE / ".cache/phase3-smoke" if smoke else OUTPUT
+    if report_only:
+        publish_report(out, archived_rows(out / "scores.csv", smoke), smoke)
+        print(f"Rebuilt report from {out / 'scores.csv'}")
+        return
     torch.set_num_threads(4)
     torch.backends.cudnn.allow_tf32 = torch.backends.cuda.matmul.allow_tf32 = False
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     results = collect(smoke, device)
-    from experiment import atomic_write, write_csv
-    out = HERE / ".cache/phase3-smoke" if smoke else OUTPUT
-    out.mkdir(parents=True, exist_ok=True)
-    split = "validation" if smoke else "test"
     rows = {(r["group"], r["selection"], r["method"], r["split"]): r for r in results}
+    if verify_only:
+        saved = archived_rows(out / "scores.csv", smoke)
+        verify_replay(rows, saved)
+        exact = sum(row == saved[key] for key, row in rows.items())
+        print(f"Reproduced {len(rows)} measurements, including {exact} exact matches. No files replaced.")
+        return
+    from experiment import write_csv
+    out.mkdir(parents=True, exist_ok=True)
     write_csv(out / "scores.csv", results)
-    atomic_write(out / "comparison.png", lambda p: plot(p, rows, split))
-    atomic_write(out / "README.md", lambda p: p.write_text(report(rows, split)))
+    publish_report(out, rows, smoke)
     print(f"Published {len(rows)} measurements in {out}", flush=True)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--smoke", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--verify-only", action="store_true",
+                      help="Recompute predictions and check the archived scores without replacing them")
+    mode.add_argument("--report-only", action="store_true",
+                      help="Rebuild figures and tables from the archived scores without running inference")
     try:
-        main(parser.parse_args().smoke)
+        args = parser.parse_args()
+        main(args.smoke, args.verify_only, args.report_only)
     except (FileNotFoundError, ValueError) as exc:
         parser.exit(1, f"{exc}\n")
