@@ -5,7 +5,7 @@ Jarvis Yang (jhy2128), Yuhui Liu / Ula (yl4662), Morgan Wei (jw5032)
 
 We reproduce **Deep Networks with Stochastic Depth** and investigate how survival schedules, learning-rate changes, distillation, and inference adjustments affect classification accuracy, prediction confidence, and computation.
 
-[Original paper](https://arxiv.org/abs/1603.09382) · [Setup and reproduction](REPRODUCTION.md) · [Complete ablation results](<Option C Ablation/README.md>) · [Follow-up experiments](<Option C Ablation/followup.md>) · [Inference study](<Option C Ablation/Phase 3 - Inference/README.md>)
+[Original paper](https://arxiv.org/abs/1603.09382) · [Setup and reproduction](REPRODUCTION.md) · [Complete ablation results](<Option C Ablation/README.md>) · [Follow-up experiments](<Option C Ablation/followup.md>) · [Inference study](<Option C Ablation/Phase 3 - Inference/README.md>) · [Model Weights](https://drive.google.com/drive/folders/1xsmMUwRGLkCpkJB-zqZXvqroaw60cHnF?usp=sharing)
 
 Our implementation uses **Python/PyTorch with TA approval**, as confirmed by the team. The original TensorFlow/Keras discussion is preserved in the historical notes. This overview is based on the completed records in repository snapshot `e55dbec`.
 
@@ -209,16 +209,3 @@ After following the environment instructions in [REPRODUCTION.md](REPRODUCTION.m
 
 These launchers assume the documented local environment, data and checkpoints. Completed verified runs are skipped by the queues. The older `Option C Ablation/run.sh` belongs to the historical Seed 1 workflow. Preserved interrupted attempts and provenance source copies are historical evidence; they are not additional completed experiments or interchangeable current entry points.
 
-## Report and submission
-
-The final report should cover the complete workflow above, including all five follow-ups and Phase 3. An earlier report that labels these stages pending must be updated before submission.
-
-- [ ] Commit the final report PDF, editable source and figures to GitHub, and link the PDF here once its repository path is established.
-- [ ] Confirm each member's actual reading, coding, experimentation and writing contributions, including fractions in the report.
-- [ ] Check the course-provided modified IEEE template and minimum four-page requirement.
-- [ ] Restore the absent `0.9-0.3 depth/report.py` or correct its documented callers, then verify the submission from a fresh checkout.
-- [ ] Upload large model weights to a student's personal LionDrive and add the accessible download link plus checkpoint/configuration mapping here. **Weight link: not yet supplied.**
-- [ ] Submit the repository URL to Gradescope.
-- [ ] Upload the report PDF to CourseWorks and GitHub, following the course's individual-upload instructions.
-
-All project work belongs in the private GitHub Classroom repository except large model weights. Dataset download and access instructions belong in the reproduction guide; do not upload datasets to CourseWorks. The report must include the [repository URL](https://github.com/JARVIS843/e4040-2026fall-Project-SLAY-jhy2128-yl4662-jw5032).
